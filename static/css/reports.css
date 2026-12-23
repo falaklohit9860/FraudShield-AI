@@ -1,0 +1,23 @@
+/* Fraud Reports page styles - separate from the Detect Fraud page */
+.reports-main { min-width: 0; }
+.reports-intro { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:28px 30px; margin:24px 0; border-radius:18px; background:linear-gradient(120deg,#101d35,#1b3154); color:#fff; }
+.reports-eyebrow { display:inline-block; color:#8eb9ff; font-size:11px; font-weight:800; letter-spacing:1.5px; margin-bottom:9px; }
+.reports-intro h2 { margin:0 0 8px; font-size:25px; }
+.reports-intro p { margin:0; color:#c2cee0; font-size:13px; }
+.reports-shield { font-size:42px; width:76px; height:76px; display:grid; place-items:center; border-radius:20px; background:rgba(255,255,255,.09); flex:none; }
+.reports-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-bottom:24px; }
+.report-stat { padding:21px; border:1px solid #e8edf4; border-radius:15px; background:#fff; box-shadow:0 5px 18px rgba(20,38,65,.04); }
+.report-stat span,.report-stat small { display:block; color:#68758a; font-size:12px; }
+.report-stat strong { display:block; margin:10px 0 5px; color:#17243a; font-size:29px; }
+.report-stat.report-fraud strong { color:#dc4b54; } .report-stat.report-safe strong { color:#15966b; } .report-stat.report-rate strong { color:#d28a24; }
+.reports-panel { margin-bottom:22px; padding:22px; background:#fff; border:1px solid #e8edf4; border-radius:16px; box-shadow:0 5px 18px rgba(20,38,65,.04); }
+.reports-panel-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:17px; }
+.reports-panel-head h3 { margin:0 0 5px; color:#18253a; font-size:17px; } .reports-panel-head p { margin:0; color:#7a8799; font-size:12px; }
+.reports-count { padding:7px 10px; border-radius:20px; background:#eef3fa; color:#42536d; font-size:11px; white-space:nowrap; }
+.reports-table-wrap { width:100%; overflow-x:auto; } .reports-table { width:100%; border-collapse:collapse; min-width:720px; }
+.reports-table th { padding:12px 13px; text-align:left; color:#748197; background:#f7f9fc; font-size:10px; letter-spacing:.5px; text-transform:uppercase; }
+.reports-table td { padding:14px 13px; border-bottom:1px solid #edf0f5; color:#344258; font-size:12px; white-space:nowrap; }
+.report-status { display:inline-block; padding:5px 9px; border-radius:20px; font-size:10px; font-weight:700; text-transform:capitalize; } .report-status.is-fraud { background:#fff0f0; color:#d74750; } .report-status.is-safe { background:#eaf8f1; color:#16845d; }
+.reports-empty { padding:28px!important; text-align:center; color:#8490a2!important; } .reports-note { color:#78859a; font-size:12px; margin:4px 2px 20px; }
+@media(max-width:1000px){.reports-stats{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:600px){.reports-intro{padding:22px 19px}.reports-intro h2{font-size:20px}.reports-shield{width:55px;height:55px;font-size:30px}.reports-stats{grid-template-columns:1fr 1fr;gap:10px}.report-stat{padding:15px}.report-stat strong{font-size:24px}.reports-panel{padding:15px}.reports-panel-head{align-items:flex-start}}

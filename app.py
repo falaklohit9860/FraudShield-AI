@@ -481,7 +481,67 @@ def transactions():
 
 
 # ==========================================
-# 10. FRAUD DETECTION ROUTE
+# 10. FRAUD REPORTS ROUTE
+# ==========================================
+
+@app.route("/reports")
+@login_required
+def reports():
+    user_id = session["user_id"]
+    conn = get_connection()
+
+    try:
+        summary = conn.execute(
+            """
+            SELECT
+                COUNT(*) AS total,
+                SUM(CASE WHEN LOWER(prediction) = 'fraud' THEN 1 ELSE 0 END) AS fraud,
+                SUM(CASE WHEN LOWER(prediction) = 'legitimate' THEN 1 ELSE 0 END) AS legitimate,
+                AVG(CASE WHEN LOWER(prediction) = 'fraud' THEN risk_score END) AS avg_fraud_risk
+            FROM transactions
+            WHERE user_id = ?
+            """, (user_id,)
+        ).fetchone()
+
+        high_risk = conn.execute(
+            """
+            SELECT * FROM transactions
+            WHERE user_id = ? AND CAST(risk_score AS REAL) >= 70
+            ORDER BY CAST(risk_score AS REAL) DESC, id DESC
+            LIMIT 10
+            """, (user_id,)
+        ).fetchall()
+
+        recent_fraud = conn.execute(
+            """
+            SELECT * FROM transactions
+            WHERE user_id = ? AND LOWER(prediction) = 'fraud'
+            ORDER BY id DESC LIMIT 10
+            """, (user_id,)
+        ).fetchall()
+    finally:
+        conn.close()
+
+    total = summary["total"] or 0
+    fraud = summary["fraud"] or 0
+    legitimate = summary["legitimate"] or 0
+    fraud_rate = round((fraud / total) * 100, 2) if total else 0
+    average_fraud_risk = round(summary["avg_fraud_risk"] or 0, 2)
+
+    return render_template(
+        "reports.html",
+        total=total,
+        fraud=fraud,
+        legitimate=legitimate,
+        fraud_rate=fraud_rate,
+        average_fraud_risk=average_fraud_risk,
+        high_risk=high_risk,
+        recent_fraud=recent_fraud
+    )
+
+
+# ==========================================
+# 11. FRAUD DETECTION ROUTE
 # ==========================================
 
 @app.route("/detect", methods=["GET", "POST"])
@@ -662,7 +722,7 @@ def detect():
 
 
 # ==========================================
-# 11. LOGOUT ROUTE
+# 12. LOGOUT ROUTE
 # ==========================================
 
 @app.route("/logout")
@@ -676,7 +736,7 @@ def logout():
 
 
 # ==========================================
-# 12. RUN APPLICATION
+# 13. RUN APPLICATION
 # ==========================================
 
 if __name__ == "__main__":

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Fraud Reports | FraudShield AI{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}">
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="brand"><div class="brand-icon">🛡️</div><div><h2>FraudShield AI</h2><span>Financial Security</span></div></div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('dashboard') }}" class="nav-link"><span>▦</span> Dashboard</a>
+            <a href="{{ url_for('detect') }}" class="nav-link"><span>⌕</span> Detect Fraud</a>
+            <a href="{{ url_for('transactions') }}" class="nav-link"><span>▤</span> Transactions</a>
+            <a href="{{ url_for('reports') }}" class="nav-link active"><span>▧</span> Fraud Reports</a>
+        </nav>
+        <div class="sidebar-bottom"><a href="{{ url_for('logout') }}" class="nav-link logout-link"><span>↪</span> Logout</a></div>
+    </aside>
+
+    <main class="main-content reports-main">
+        <header class="topbar"><div><h1>Fraud Reports</h1><p>Review fraud activity and high-risk transaction alerts.</p></div>
+            <div class="user-profile"><div class="user-avatar">{{ session.get('user_name', 'U')[0]|upper }}</div><span>{{ session.get('user_name', 'User') }}</span></div>
+        </header>
+
+        <section class="reports-intro"><div><span class="reports-eyebrow">SECURITY ANALYTICS</span><h2>Fraud Activity Overview</h2><p>A summary of transactions analyzed by your FraudShield AI account.</p></div><div class="reports-shield">🛡️</div></section>
+
+        <section class="reports-stats">
+            <article class="report-stat"><span>Total Analyzed</span><strong>{{ total }}</strong><small>All recorded transactions</small></article>
+            <article class="report-stat report-fraud"><span>Fraud Detected</span><strong>{{ fraud }}</strong><small>Transactions classified as fraud</small></article>
+            <article class="report-stat report-safe"><span>Legitimate</span><strong>{{ legitimate }}</strong><small>Transactions classified as safe</small></article>
+            <article class="report-stat report-rate"><span>Fraud Rate</span><strong>{{ fraud_rate }}%</strong><small>Fraud cases / total analyzed</small></article>
+        </section>
+
+        <section class="reports-panel">
+            <div class="reports-panel-head"><div><h3>High-Risk Transactions</h3><p>Transactions with an AI risk score of 70% or higher.</p></div><span class="reports-count">{{ high_risk|length }} shown</span></div>
+            <div class="reports-table-wrap"><table class="reports-table"><thead><tr><th>ID</th><th>Amount</th><th>Type</th><th>Location</th><th>Prediction</th><th>Risk Score</th><th>Date</th></tr></thead><tbody>
+                {% for item in high_risk %}<tr><td>#{{ item.id }}</td><td>₹{{ '%.2f'|format(item.amount|float) }}</td><td>{{ item.transaction_type }}</td><td>{{ item.location }}</td><td><span class="report-status {{ 'is-fraud' if item.prediction|lower == 'fraud' else 'is-safe' }}">{{ item.prediction }}</span></td><td><strong>{{ '%.2f'|format(item.risk_score|float) }}%</strong></td><td>{{ item.created_at }}</td></tr>
+                {% else %}<tr><td colspan="7" class="reports-empty">No high-risk transactions found yet.</td></tr>{% endfor %}
+            </tbody></table></div>
+        </section>
+
+        <section class="reports-panel">
+            <div class="reports-panel-head"><div><h3>Recent Fraud Cases</h3><p>Latest transactions classified as potentially fraudulent.</p></div><span class="reports-count">{{ recent_fraud|length }} shown</span></div>
+            <div class="reports-table-wrap"><table class="reports-table"><thead><tr><th>ID</th><th>Amount</th><th>Type</th><th>Location</th><th>Risk Score</th><th>Date</th></tr></thead><tbody>
+                {% for item in recent_fraud %}<tr><td>#{{ item.id }}</td><td>₹{{ '%.2f'|format(item.amount|float) }}</td><td>{{ item.transaction_type }}</td><td>{{ item.location }}</td><td><strong>{{ '%.2f'|format(item.risk_score|float) }}%</strong></td><td>{{ item.created_at }}</td></tr>
+                {% else %}<tr><td colspan="6" class="reports-empty">No fraud cases recorded yet.</td></tr>{% endfor %}
+            </tbody></table></div>
+        </section>
+        <p class="reports-note">Average risk score for detected fraud cases: <strong>{{ average_fraud_risk }}%</strong>. This report reflects transactions saved in your local database.</p>
+    </main>
+</div>
+{% endblock %}
