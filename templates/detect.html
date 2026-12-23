@@ -1,0 +1,335 @@
+
+{% extends "base.html" %}
+
+{% block title %}Fraud Detection | FraudShield AI{% endblock %}
+
+{% block content %}
+
+<div class="app-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">🛡️</div>
+            <div>
+                <h2>FraudShield AI</h2>
+                <span>Financial Security</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('dashboard') }}" class="nav-link">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="{{ url_for('detect') }}" class="nav-link active">
+                <span>⌕</span> Detect Fraud
+            </a>
+
+            <a href="{{ url_for('dashboard') }}" class="nav-link">
+                <span>▤</span> Transactions
+            </a>
+
+            <a href="{{ url_for('dashboard') }}" class="nav-link">
+                <span>▧</span> Fraud Reports
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('logout') }}" class="nav-link logout-link">
+                <span>↪</span> Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Fraud Detection</h1>
+                <p>Analyze financial transactions using machine learning.</p>
+            </div>
+
+            <div class="user-profile">
+                <div class="user-avatar">
+                    {{ session.get('user_name', 'U')[0]|upper }}
+                </div>
+                <span>{{ session.get('user_name', 'User') }}</span>
+            </div>
+        </header>
+
+        <section class="detect-intro">
+            <div>
+                <span class="section-label">AI POWERED ANALYSIS</span>
+                <h2>Check Transaction Security</h2>
+                <p>
+                    Enter the transaction details below. FraudShield AI
+                    will analyze the transaction and estimate its fraud risk.
+                </p>
+            </div>
+            <div class="detect-intro-icon">🔍</div>
+        </section>
+
+        {% if error %}
+        <div class="detect-error">
+            <strong>⚠ Error:</strong> {{ error }}
+        </div>
+        {% endif %}
+
+        <div class="detect-grid">
+
+            <!-- Transaction Form -->
+            <section class="panel detect-form-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Transaction Details</h3>
+                        <p>Provide accurate transaction information.</p>
+                    </div>
+                    <span class="form-step">01 / INPUT</span>
+                </div>
+
+                <form method="POST" action="{{ url_for('detect') }}">
+
+                    <div class="detect-fields">
+
+                        <div class="detect-field">
+                            <label for="step">Transaction Step</label>
+                            <input
+                                type="number"
+                                id="step"
+                                name="step"
+                                min="1"
+                                value="{{ request.form.get('step', '') }}"
+                                placeholder="Example: 100"
+                                required
+                            >
+                            <small>Transaction time step from the dataset.</small>
+                        </div>
+
+                        <div class="detect-field">
+                            <label for="transaction_type">Transaction Type</label>
+                            <select
+                                id="transaction_type"
+                                name="transaction_type"
+                                required
+                            >
+                                <option value="">Select transaction type</option>
+                                {% for item in ['PAYMENT', 'TRANSFER', 'CASH_OUT', 'DEBIT', 'CASH_IN'] %}
+                                <option
+                                    value="{{ item }}"
+                                    {% if request.form.get('transaction_type') == item %}selected{% endif %}
+                                >
+                                    {{ item }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="detect-field">
+                            <label for="amount">Transaction Amount (₹)</label>
+                            <input
+                                type="number"
+                                id="amount"
+                                name="amount"
+                                min="0.01"
+                                step="0.01"
+                                value="{{ request.form.get('amount', '') }}"
+                                placeholder="Example: 5000"
+                                required
+                            >
+                        </div>
+
+                        <div class="detect-field">
+                            <label for="location">Transaction Location</label>
+                            <input
+                                type="text"
+                                id="location"
+                                name="location"
+                                value="{{ request.form.get('location', '') }}"
+                                placeholder="Example: Mumbai"
+                                required
+                            >
+                        </div>
+
+                        <div class="detect-field">
+                            <label for="oldbalanceOrg">Sender Old Balance</label>
+                            <input
+                                type="number"
+                                id="oldbalanceOrg"
+                                name="oldbalanceOrg"
+                                min="0"
+                                step="0.01"
+                                value="{{ request.form.get('oldbalanceOrg', '') }}"
+                                placeholder="Example: 10000"
+                                required
+                            >
+                        </div>
+
+                        <div class="detect-field">
+                            <label for="newbalanceOrig">Sender New Balance</label>
+                            <input
+                                type="number"
+                                id="newbalanceOrig"
+                                name="newbalanceOrig"
+                                min="0"
+                                step="0.01"
+                                value="{{ request.form.get('newbalanceOrig', '') }}"
+                                placeholder="Example: 5000"
+                                required
+                            >
+                        </div>
+
+                        <div class="detect-field">
+                            <label for="oldbalanceDest">Receiver Old Balance</label>
+                            <input
+                                type="number"
+                                id="oldbalanceDest"
+                                name="oldbalanceDest"
+                                min="0"
+                                step="0.01"
+                                value="{{ request.form.get('oldbalanceDest', '') }}"
+                                placeholder="Example: 2000"
+                                required
+                            >
+                        </div>
+
+                        <div class="detect-field">
+                            <label for="newbalanceDest">Receiver New Balance</label>
+                            <input
+                                type="number"
+                                id="newbalanceDest"
+                                name="newbalanceDest"
+                                min="0"
+                                step="0.01"
+                                value="{{ request.form.get('newbalanceDest', '') }}"
+                                placeholder="Example: 7000"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="detect-submit">
+                        <span>🔍</span>
+                        Analyze Transaction
+                    </button>
+
+                    <p class="form-security-note">
+                        🔒 Transaction information is processed for analysis.
+                    </p>
+
+                </form>
+            </section>
+
+            <!-- Result Panel -->
+            <section class="panel detect-result-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Analysis Result</h3>
+                        <p>Machine learning prediction</p>
+                    </div>
+                    <span class="form-step">02 / RESULT</span>
+                </div>
+
+                {% if prediction is defined and prediction is not none %}
+
+                    <div class="result-card">
+
+                        {% if prediction|string|lower in ['fraud', '1', 'true'] %}
+                            <div class="result-icon risk-high">⚠</div>
+                            <h2 class="risk-high-text">Fraud Detected</h2>
+                            <p>
+                                This transaction has been classified as potentially fraudulent.
+                            </p>
+                        {% else %}
+                            <div class="result-icon risk-safe">✓</div>
+                            <h2 class="risk-safe-text">Legitimate Transaction</h2>
+                            <p>
+                                This transaction has been classified as legitimate by the model.
+                            </p>
+                        {% endif %}
+
+                        <div class="risk-section">
+                            <div class="risk-heading">
+                                <span>Fraud Risk Score</span>
+                                <strong>{{ risk_score }}%</strong>
+                            </div>
+
+                            <div class="risk-progress">
+                                <div
+                                    class="risk-progress-fill"
+                                    data-risk-score="{{ risk_score }}"
+                                ></div>
+                            </div>
+                            <small>Estimated probability of fraud.</small>
+                        </div>
+
+                        <div class="result-details">
+                            <div>
+                                <span>Prediction</span>
+                                <strong>{{ prediction }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Transaction Amount</span>
+                                <strong>₹{{ "%.2f"|format(request.form.get('amount', 0)|float) }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Transaction Type</span>
+                                <strong>{{ request.form.get('transaction_type', '-') }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Location</span>
+                                <strong>{{ request.form.get('location', '-') }}</strong>
+                            </div>
+                        </div>
+
+                        <div class="result-disclaimer">
+                            <strong>Note:</strong>
+                            This is an AI-generated prediction, not a confirmed
+                            financial fraud determination.
+                        </div>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="result-placeholder">
+                        <div class="placeholder-icon">📊</div>
+                        <h3>Waiting for Analysis</h3>
+                        <p>
+                            Submit transaction details to see the AI prediction,
+                            fraud risk score, and analysis result here.
+                        </p>
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+        </div>
+
+    </main>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const riskBars = document.querySelectorAll(".risk-progress-fill");
+
+    riskBars.forEach(function (bar) {
+        let score = Number(bar.dataset.riskScore);
+
+        if (!Number.isFinite(score)) {
+            score = 0;
+        }
+
+        score = Math.max(0, Math.min(100, score));
+        bar.style.width = score + "%";
+    });
+});
+</script>
+
+{% endblock %}

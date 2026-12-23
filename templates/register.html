@@ -1,0 +1,130 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create Account | FraudShield AI{% endblock %}
+
+{% block content %}
+
+<div class="auth-layout">
+
+    <section class="auth-brand-panel">
+
+        <div class="brand-logo">
+            <div class="logo-icon">F</div>
+            <span>FraudShield <strong>AI</strong></span>
+        </div>
+
+        <div class="brand-content">
+
+            <div class="security-badge">
+                <span class="status-dot"></span>
+                SMARTER FINANCIAL PROTECTION
+            </div>
+
+            <h1>Security starts<br>
+                <span>with you.</span>
+            </h1>
+
+            <p>
+                Join FraudShield AI and experience intelligent
+                financial transaction monitoring powered by
+                machine learning.
+            </p>
+
+            <div class="feature-list">
+                <div>✓ Intelligent transaction analysis</div>
+                <div>✓ Advanced security monitoring</div>
+                <div>✓ Personal fraud insights</div>
+            </div>
+
+        </div>
+
+        <div class="brand-footer">
+            © 2026 FraudShield AI. All rights reserved.
+        </div>
+
+    </section>
+
+
+    <section class="auth-form-panel">
+
+        <div class="auth-form-container">
+
+            <div class="mobile-logo">
+                <div class="logo-icon">F</div>
+                <span>FraudShield <strong>AI</strong></span>
+            </div>
+
+            <div class="form-heading">
+                <span class="eyebrow">GET STARTED</span>
+                <h2>Create your account</h2>
+                <p>Set up your account to start monitoring transactions.</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('register') }}">
+
+                <div class="form-group">
+                    <label for="name">Full name</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter your full name"
+                        required
+                        autocomplete="name">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="name@example.com"
+                        required
+                        autocomplete="email">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Minimum 8 characters"
+                            minlength="8"
+                            required
+                            autocomplete="new-password">
+
+                        <button type="button"
+                                class="password-toggle"
+                                data-target="password">
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="primary-btn">
+                    Create Account <span>→</span>
+                </button>
+
+            </form>
+
+            <div class="auth-switch">
+                Already have an account?
+                <a href="{{ url_for('login') }}">Sign in</a>
+            </div>
+
+            <div class="secure-note">
+                <span>◆</span> Your information is securely stored.
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

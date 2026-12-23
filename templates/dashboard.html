@@ -1,0 +1,604 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | FraudShield AI{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">F</div>
+
+            <div>
+                <h2>FraudShield</h2>
+                <small>AI SECURITY SYSTEM</small>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('dashboard') }}" class="nav-link active">
+                <span>▦</span>
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('detect') }}" class="nav-link">
+                <span>⌕</span>
+                Detect Fraud
+            </a>
+
+            <!-- UPDATED TRANSACTIONS LINK -->
+            <a href="{{ url_for('transactions') }}" class="nav-link">
+                <span>▤</span>
+                Transactions
+            </a>
+
+            <a href="{{ url_for('dashboard') }}" class="nav-link">
+                <span>◈</span>
+                Fraud Reports
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-user">
+
+                <div class="user-avatar">
+                    {{ session.get('user_name', 'U')[0] | upper }}
+                </div>
+
+                <div>
+                    <strong>
+                        {{ session.get('user_name', 'User') }}
+                    </strong>
+
+                    <small>
+                        {{ session.get('user_role', 'User') }}
+                    </small>
+                </div>
+
+            </div>
+
+            <a href="{{ url_for('logout') }}" class="logout-link">
+                ↪ Logout
+            </a>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN DASHBOARD -->
+    <main class="dashboard-main">
+
+        <!-- HEADER -->
+        <header class="dashboard-header">
+
+            <div>
+                <h1>Dashboard Overview</h1>
+
+                <p>
+                    Monitor and analyze financial transactions.
+                </p>
+            </div>
+
+            <div class="system-status">
+                <span class="status-dot"></span>
+                System Online
+            </div>
+
+        </header>
+
+
+        <!-- WELCOME BANNER -->
+        <section class="welcome-banner">
+
+            <div>
+                <h2>
+                    Welcome back,
+                    {{ session.get('user_name', 'User') }}!
+                </h2>
+
+                <p>
+                    Your AI-powered financial fraud monitoring dashboard.
+                </p>
+            </div>
+
+            <div class="welcome-icon">🛡️</div>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+
+                <div class="stat-icon blue">▤</div>
+
+                <p>Total Transactions</p>
+
+                <h2>{{ total }}</h2>
+
+                <small>All recorded transactions</small>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-icon red">⚠</div>
+
+                <p>Fraud Detected</p>
+
+                <h2>{{ fraud }}</h2>
+
+                <small>Suspicious transactions</small>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-icon green">✓</div>
+
+                <p>Legitimate Transactions</p>
+
+                <h2>{{ legitimate }}</h2>
+
+                <small>Safe transactions</small>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-icon purple">%</div>
+
+                <p>Fraud Rate</p>
+
+                <h2>{{ fraud_rate }}%</h2>
+
+                <small>Fraud percentage</small>
+
+            </div>
+
+        </section>
+
+
+        <!-- CHARTS -->
+        <section class="charts-grid">
+
+
+            <!-- LINE CHART -->
+            <div class="dashboard-card">
+
+                <div class="card-heading">
+
+                    <div>
+                        <h3>Transaction Analysis</h3>
+
+                        <p>
+                            Fraud vs legitimate transactions
+                        </p>
+                    </div>
+
+                    <span class="chart-label">
+                        Last 7 Days
+                    </span>
+
+                </div>
+
+                <div class="chart-container">
+
+                    <canvas id="transactionChart"></canvas>
+
+                </div>
+
+            </div>
+
+
+            <!-- DOUGHNUT CHART -->
+            <div class="dashboard-card">
+
+                <div class="card-heading">
+
+                    <div>
+                        <h3>Transaction Distribution</h3>
+
+                        <p>
+                            Overall transaction breakdown
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="chart-container doughnut-container">
+
+                    <canvas id="distributionChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- RECENT TRANSACTIONS -->
+        <section class="dashboard-card transactions-card">
+
+            <div class="card-heading">
+
+                <div>
+                    <h3>Recent Transactions</h3>
+
+                    <p>
+                        Your latest financial activity
+                    </p>
+                </div>
+
+                <a
+                    href="{{ url_for('detect') }}"
+                    class="chart-label"
+                >
+                    + New Analysis
+                </a>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table class="transaction-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Amount</th>
+                            <th>Type</th>
+                            <th>Location</th>
+                            <th>Prediction</th>
+                            <th>Risk Score</th>
+                            <th>Date</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for transaction in recent %}
+
+                        <tr>
+
+                            <td>
+                                #{{ transaction.id }}
+                            </td>
+
+                            <td>
+                                ₹{{ "%.2f"|format(transaction.amount|float) }}
+                            </td>
+
+                            <td>
+                                {{ transaction.transaction_type }}
+                            </td>
+
+                            <td>
+                                {{ transaction.location }}
+                            </td>
+
+                            <td>
+
+                                {% if transaction.prediction|lower == 'fraud' %}
+
+                                    <span class="status-badge fraud-badge">
+                                        Fraud
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status-badge safe-badge">
+                                        Legitimate
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+                                {{ transaction.risk_score }}%
+                            </td>
+
+                            <td>
+                                {{ transaction.created_at }}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="7" class="empty-state">
+
+                                No transactions found.
+
+                                Start by analyzing your first transaction.
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="dashboard-footer">
+
+            FraudShield AI © 2026 |
+            Intelligent Financial Fraud Detection
+
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- CHART DATA -->
+<div
+    id="chart-data"
+    data-labels='{{ chart_labels | tojson }}'
+    data-fraud='{{ chart_fraud | tojson }}'
+    data-legitimate='{{ chart_legitimate | tojson }}'
+    data-total-fraud="{{ fraud }}"
+    data-total-legitimate="{{ legitimate }}"
+></div>
+
+
+<!-- CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const chartElement = document.getElementById("chart-data");
+
+    if (!chartElement || typeof Chart === "undefined") {
+        console.error("Chart data or Chart.js could not be loaded.");
+        return;
+    }
+
+    // Read data from HTML attributes
+    const chartLabels = JSON.parse(
+        chartElement.dataset.labels
+    );
+
+    const fraudData = JSON.parse(
+        chartElement.dataset.fraud
+    );
+
+    const legitimateData = JSON.parse(
+        chartElement.dataset.legitimate
+    );
+
+    const totalFraud = Number(
+        chartElement.dataset.totalFraud
+    );
+
+    const totalLegitimate = Number(
+        chartElement.dataset.totalLegitimate
+    );
+
+
+    // ==================================
+    // TRANSACTION LINE CHART
+    // ==================================
+
+    const transactionCanvas = document.getElementById(
+        "transactionChart"
+    );
+
+    if (transactionCanvas) {
+
+        new Chart(transactionCanvas, {
+
+            type: "line",
+
+            data: {
+
+                labels: chartLabels,
+
+                datasets: [
+
+                    {
+                        label: "Fraud",
+
+                        data: fraudData,
+
+                        borderColor: "#fb7185",
+
+                        backgroundColor: "rgba(251, 113, 133, 0.12)",
+
+                        fill: true,
+
+                        tension: 0.4,
+
+                        borderWidth: 2
+                    },
+
+                    {
+                        label: "Legitimate",
+
+                        data: legitimateData,
+
+                        borderColor: "#34d399",
+
+                        backgroundColor: "rgba(52, 211, 153, 0.10)",
+
+                        fill: true,
+
+                        tension: 0.4,
+
+                        borderWidth: 2
+                    }
+
+                ]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+
+                        labels: {
+
+                            color: "#b8c5d8"
+
+                        }
+
+                    }
+
+                },
+
+                scales: {
+
+                    x: {
+
+                        ticks: {
+                            color: "#8c9bb1"
+                        },
+
+                        grid: {
+                            color: "rgba(255,255,255,0.05)"
+                        }
+
+                    },
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+
+                            precision: 0,
+
+                            color: "#8c9bb1"
+
+                        },
+
+                        grid: {
+                            color: "rgba(255,255,255,0.05)"
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+
+    // ==================================
+    // DOUGHNUT CHART
+    // ==================================
+
+    const distributionCanvas = document.getElementById(
+        "distributionChart"
+    );
+
+    if (distributionCanvas) {
+
+        new Chart(distributionCanvas, {
+
+            type: "doughnut",
+
+            data: {
+
+                labels: [
+                    "Fraud",
+                    "Legitimate"
+                ],
+
+                datasets: [{
+
+                    data: [
+                        totalFraud,
+                        totalLegitimate
+                    ],
+
+                    backgroundColor: [
+                        "#fb7185",
+                        "#34d399"
+                    ],
+
+                    borderWidth: 0,
+
+                    hoverOffset: 8
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                cutout: "72%",
+
+                plugins: {
+
+                    legend: {
+
+                        position: "bottom",
+
+                        labels: {
+
+                            color: "#b8c5d8",
+
+                            padding: 20
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+});
+
+</script>
+
+{% endblock %}

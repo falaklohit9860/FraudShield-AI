@@ -1,0 +1,688 @@
+
+import os
+import sqlite3
+import secrets
+import logging
+from datetime import datetime, timedelta
+from functools import wraps
+
+import joblib
+import pandas as pd
+
+from flask import (
+    Flask,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    flash,
+    session
+)
+
+from werkzeug.security import (
+    generate_password_hash,
+    check_password_hash
+)
+
+from database import get_connection, initialize_database
+
+
+# ==========================================
+# 1. FLASK CONFIGURATION
+# ==========================================
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+app = Flask(__name__)
+
+app.secret_key = os.environ.get(
+    "FLASK_SECRET_KEY",
+    secrets.token_hex(32)
+)
+
+app.config["SESSION_PERMANENT"] = False
+
+logging.basicConfig(level=logging.INFO)
+
+
+# ==========================================
+# 2. LOAD TRAINED AI MODEL
+# ==========================================
+
+MODEL_PATH = os.path.join(
+    BASE_DIR,
+    "model",
+    "fraud_detection_model.pkl"
+)
+
+fraud_model = None
+
+try:
+    if os.path.exists(MODEL_PATH):
+        fraud_model = joblib.load(MODEL_PATH)
+        print("Fraud Detection AI Model Loaded Successfully!")
+    else:
+        print("WARNING: Fraud detection model not found.")
+
+except Exception:
+    app.logger.exception("Unable to load fraud detection model.")
+
+
+# ==========================================
+# 3. INITIALIZE DATABASE
+# ==========================================
+
+initialize_database()
+
+
+# ==========================================
+# 4. LOGIN REQUIRED DECORATOR
+# ==========================================
+
+def login_required(route_function):
+
+    @wraps(route_function)
+    def wrapper(*args, **kwargs):
+
+        if "user_id" not in session:
+            flash("Please login to continue.", "warning")
+            return redirect(url_for("login"))
+
+        return route_function(*args, **kwargs)
+
+    return wrapper
+
+
+# ==========================================
+# 5. HOME ROUTE
+# ==========================================
+
+@app.route("/")
+def home():
+
+    if "user_id" in session:
+        return redirect(url_for("dashboard"))
+
+    return redirect(url_for("login"))
+
+
+# ==========================================
+# 6. REGISTER ROUTE
+# ==========================================
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+
+    if request.method == "POST":
+
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        confirm_password = request.form.get(
+            "confirm_password",
+            ""
+        )
+
+        if not name or not email or not password:
+            flash("Please fill in all required fields.", "error")
+            return render_template("register.html")
+
+        if len(password) < 8:
+            flash("Password must contain at least 8 characters.", "error")
+            return render_template("register.html")
+
+        if confirm_password and password != confirm_password:
+            flash("Passwords do not match.", "error")
+            return render_template("register.html")
+
+        password_hash = generate_password_hash(password)
+
+        conn = get_connection()
+
+        try:
+            conn.execute(
+                """
+                INSERT INTO users (name, email, password)
+                VALUES (?, ?, ?)
+                """,
+                (name, email, password_hash)
+            )
+
+            conn.commit()
+
+            flash(
+                "Registration successful! Please login.",
+                "success"
+            )
+
+            return redirect(url_for("login"))
+
+        except sqlite3.IntegrityError:
+            flash("This email is already registered.", "error")
+
+        except Exception:
+            app.logger.exception("Registration failed.")
+            flash("Unable to create your account.", "error")
+
+        finally:
+            conn.close()
+
+    return render_template("register.html")
+
+
+# ==========================================
+# 7. LOGIN ROUTE
+# ==========================================
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+
+    if "user_id" in session:
+        return redirect(url_for("dashboard"))
+
+    if request.method == "POST":
+
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+
+        conn = get_connection()
+
+        try:
+            user = conn.execute(
+                """
+                SELECT id, name, email, password, role
+                FROM users
+                WHERE email = ?
+                """,
+                (email,)
+            ).fetchone()
+
+        finally:
+            conn.close()
+
+        if user and check_password_hash(
+            user["password"],
+            password
+        ):
+
+            session.clear()
+
+            session["user_id"] = user["id"]
+            session["user_name"] = user["name"]
+            session["user_role"] = user["role"]
+
+            flash("Welcome back!", "success")
+
+            return redirect(url_for("dashboard"))
+
+        flash("Invalid email or password.", "error")
+
+    return render_template("login.html")
+
+
+# ==========================================
+# 8. DASHBOARD ROUTE
+# ==========================================
+
+@app.route("/dashboard")
+@login_required
+def dashboard():
+
+    user_id = session["user_id"]
+
+    conn = get_connection()
+
+    try:
+
+        total = conn.execute(
+            """
+            SELECT COUNT(*) AS count
+            FROM transactions
+            WHERE user_id = ?
+            """,
+            (user_id,)
+        ).fetchone()["count"]
+
+        fraud = conn.execute(
+            """
+            SELECT COUNT(*) AS count
+            FROM transactions
+            WHERE user_id = ?
+            AND LOWER(prediction) = 'fraud'
+            """,
+            (user_id,)
+        ).fetchone()["count"]
+
+        legitimate = conn.execute(
+            """
+            SELECT COUNT(*) AS count
+            FROM transactions
+            WHERE user_id = ?
+            AND LOWER(prediction) = 'legitimate'
+            """,
+            (user_id,)
+        ).fetchone()["count"]
+
+        recent = conn.execute(
+            """
+            SELECT *
+            FROM transactions
+            WHERE user_id = ?
+            ORDER BY id DESC
+            LIMIT 6
+            """,
+            (user_id,)
+        ).fetchall()
+
+        seven_days_ago = (
+            datetime.now() - timedelta(days=6)
+        ).date()
+
+        weekly_transactions = conn.execute(
+            """
+            SELECT prediction, created_at
+            FROM transactions
+            WHERE user_id = ?
+            AND DATE(created_at) >= DATE(?)
+            """,
+            (
+                user_id,
+                seven_days_ago.strftime("%Y-%m-%d")
+            )
+        ).fetchall()
+
+    finally:
+        conn.close()
+
+    fraud_rate = round(
+        (fraud / total) * 100,
+        2
+    ) if total > 0 else 0
+
+    chart_labels = []
+    chart_fraud = []
+    chart_legitimate = []
+
+    for day_offset in range(6, -1, -1):
+
+        current_date = (
+            datetime.now() - timedelta(days=day_offset)
+        ).date()
+
+        chart_labels.append(
+            current_date.strftime("%d %b")
+        )
+
+        daily_fraud = 0
+        daily_legitimate = 0
+
+        for transaction in weekly_transactions:
+
+            created_at = transaction["created_at"]
+
+            try:
+                transaction_date = datetime.fromisoformat(
+                    str(created_at)
+                ).date()
+
+            except (ValueError, TypeError):
+                try:
+                    transaction_date = datetime.strptime(
+                        str(created_at)[:10],
+                        "%Y-%m-%d"
+                    ).date()
+
+                except (ValueError, TypeError):
+                    continue
+
+            if transaction_date == current_date:
+
+                if str(transaction["prediction"]).lower() == "fraud":
+                    daily_fraud += 1
+
+                elif str(transaction["prediction"]).lower() == "legitimate":
+                    daily_legitimate += 1
+
+        chart_fraud.append(daily_fraud)
+        chart_legitimate.append(daily_legitimate)
+
+    return render_template(
+        "dashboard.html",
+        total=total,
+        fraud=fraud,
+        legitimate=legitimate,
+        fraud_rate=fraud_rate,
+        recent=recent,
+        chart_labels=chart_labels,
+        chart_fraud=chart_fraud,
+        chart_legitimate=chart_legitimate
+    )
+
+
+# ==========================================
+# 9. TRANSACTION HISTORY ROUTE
+# ==========================================
+
+@app.route("/transactions")
+@login_required
+def transactions():
+
+    user_id = session["user_id"]
+
+    search_query = request.args.get(
+        "q",
+        ""
+    ).strip()
+
+    selected_status = request.args.get(
+        "status",
+        "all"
+    ).lower()
+
+    allowed_statuses = [
+        "all",
+        "fraud",
+        "legitimate"
+    ]
+
+    if selected_status not in allowed_statuses:
+        selected_status = "all"
+
+    conditions = ["user_id = ?"]
+    parameters = [user_id]
+
+    # Search by transaction ID, type or location
+    if search_query:
+
+        search_pattern = f"%{search_query}%"
+
+        conditions.append(
+            """
+            (
+                CAST(id AS TEXT) LIKE ?
+                OR transaction_type LIKE ?
+                OR location LIKE ?
+            )
+            """
+        )
+
+        parameters.extend([
+            search_pattern,
+            search_pattern,
+            search_pattern
+        ])
+
+    # Filter by prediction status
+    if selected_status in ["fraud", "legitimate"]:
+
+        conditions.append(
+            "LOWER(prediction) = ?"
+        )
+
+        parameters.append(selected_status)
+
+    where_clause = " AND ".join(conditions)
+
+    conn = get_connection()
+
+    try:
+
+        transaction_list = conn.execute(
+            f"""
+            SELECT *
+            FROM transactions
+            WHERE {where_clause}
+            ORDER BY id DESC
+            """,
+            parameters
+        ).fetchall()
+
+        total_count = conn.execute(
+            """
+            SELECT COUNT(*) AS count
+            FROM transactions
+            WHERE user_id = ?
+            """,
+            (user_id,)
+        ).fetchone()["count"]
+
+        fraud_count = conn.execute(
+            """
+            SELECT COUNT(*) AS count
+            FROM transactions
+            WHERE user_id = ?
+            AND LOWER(prediction) = 'fraud'
+            """,
+            (user_id,)
+        ).fetchone()["count"]
+
+        legitimate_count = conn.execute(
+            """
+            SELECT COUNT(*) AS count
+            FROM transactions
+            WHERE user_id = ?
+            AND LOWER(prediction) = 'legitimate'
+            """,
+            (user_id,)
+        ).fetchone()["count"]
+
+    finally:
+        conn.close()
+
+    return render_template(
+        "transactions.html",
+        transactions=transaction_list,
+        total_count=total_count,
+        fraud_count=fraud_count,
+        legitimate_count=legitimate_count,
+        search_query=search_query,
+        selected_status=selected_status
+    )
+
+
+# ==========================================
+# 10. FRAUD DETECTION ROUTE
+# ==========================================
+
+@app.route("/detect", methods=["GET", "POST"])
+@login_required
+def detect():
+
+    prediction = None
+    risk_score = None
+    transaction_details = None
+    error = None
+
+    if request.method == "POST":
+
+        try:
+
+            if fraud_model is None:
+                raise RuntimeError(
+                    "AI model is not loaded. Please train the model first."
+                )
+
+            step = int(request.form.get("step", "1"))
+
+            transaction_type = request.form.get(
+                "transaction_type",
+                ""
+            ).upper()
+
+            amount = float(request.form.get("amount", "0"))
+
+            oldbalanceOrg = float(
+                request.form.get("oldbalanceOrg", "0")
+            )
+
+            newbalanceOrig = float(
+                request.form.get("newbalanceOrig", "0")
+            )
+
+            oldbalanceDest = float(
+                request.form.get("oldbalanceDest", "0")
+            )
+
+            newbalanceDest = float(
+                request.form.get("newbalanceDest", "0")
+            )
+
+            location = request.form.get(
+                "location",
+                ""
+            ).strip()
+
+            allowed_types = [
+                "PAYMENT",
+                "TRANSFER",
+                "CASH_OUT",
+                "DEBIT",
+                "CASH_IN"
+            ]
+
+            if transaction_type not in allowed_types:
+                raise ValueError("Please select a valid transaction type.")
+
+            if step < 1:
+                raise ValueError("Step must be at least 1.")
+
+            if amount <= 0:
+                raise ValueError("Amount must be greater than zero.")
+
+            balances = [
+                oldbalanceOrg,
+                newbalanceOrig,
+                oldbalanceDest,
+                newbalanceDest
+            ]
+
+            if any(value < 0 for value in balances):
+                raise ValueError("Account balances cannot be negative.")
+
+            if not location:
+                raise ValueError("Please enter transaction location.")
+
+            input_data = pd.DataFrame([{
+                "step": step,
+                "type": transaction_type,
+                "amount": amount,
+                "oldbalanceOrg": oldbalanceOrg,
+                "newbalanceOrig": newbalanceOrig,
+                "oldbalanceDest": oldbalanceDest,
+                "newbalanceDest": newbalanceDest
+            }])
+
+            probabilities = fraud_model.predict_proba(input_data)[0]
+
+            fraud_index = list(
+                fraud_model.classes_
+            ).index(1)
+
+            risk_score = round(
+                float(probabilities[fraud_index]) * 100,
+                2
+            )
+
+            predicted_class = int(
+                fraud_model.predict(input_data)[0]
+            )
+
+            prediction = (
+                "Fraud"
+                if predicted_class == 1
+                else "Legitimate"
+            )
+
+            transaction_details = {
+                "amount": amount,
+                "type": transaction_type,
+                "location": location
+            }
+
+            conn = get_connection()
+
+            try:
+
+                conn.execute(
+                    """
+                    INSERT INTO transactions
+                    (
+                        user_id,
+                        amount,
+                        transaction_type,
+                        location,
+                        prediction,
+                        risk_score,
+                        created_at
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        session["user_id"],
+                        amount,
+                        transaction_type,
+                        location,
+                        prediction,
+                        risk_score,
+                        datetime.now().strftime(
+                            "%Y-%m-%d %H:%M:%S"
+                        )
+                    )
+                )
+
+                conn.commit()
+
+            finally:
+                conn.close()
+
+            flash(
+                "Transaction analyzed successfully!",
+                "success"
+            )
+
+        except (ValueError, TypeError) as e:
+            error = str(e)
+
+        except Exception:
+
+            app.logger.exception("Fraud detection failed.")
+
+            error = (
+                "Unable to analyze this transaction. "
+                "Please check your input and try again."
+            )
+
+    return render_template(
+        "detect.html",
+        prediction=prediction,
+        risk_score=risk_score,
+        transaction_details=transaction_details,
+        error=error
+    )
+
+
+# ==========================================
+# 11. LOGOUT ROUTE
+# ==========================================
+
+@app.route("/logout")
+def logout():
+
+    session.clear()
+
+    flash("You have been logged out.", "success")
+
+    return redirect(url_for("login"))
+
+
+# ==========================================
+# 12. RUN APPLICATION
+# ==========================================
+
+if __name__ == "__main__":
+
+    app.run(
+        host="127.0.0.1",
+        port=5000,
+        debug=True
+    )
