@@ -11,6 +11,7 @@
 <div class="app-layout">
 
     <aside class="sidebar">
+
         <div class="brand">
             <div class="brand-icon">🛡️</div>
             <div>
@@ -20,6 +21,7 @@
         </div>
 
         <nav class="sidebar-nav">
+
             <a href="{{ url_for('dashboard') }}" class="nav-link">
                 <span>▦</span> Dashboard
             </a>
@@ -35,6 +37,7 @@
             <a href="{{ url_for('reports') }}" class="nav-link">
                 <span>▧</span> Fraud Reports
             </a>
+
         </nav>
 
         <div class="sidebar-bottom">
@@ -42,93 +45,167 @@
                 <span>↪</span> Logout
             </a>
         </div>
+
     </aside>
+
 
     <main class="main-content">
 
+        <!-- Topbar -->
+
         <header class="topbar">
+
             <div>
                 <h1>Transaction History</h1>
                 <p>View and manage your analyzed transactions.</p>
             </div>
 
             <div class="user-profile">
+
                 <div class="user-avatar">
                     {{ session.get('user_name', 'U')[0]|upper }}
                 </div>
-                <span>{{ session.get('user_name', 'User') }}</span>
+
+                <span>
+                    {{ session.get('user_name', 'User') }}
+                </span>
+
             </div>
+
         </header>
 
+
         <!-- Page Heading -->
+
         <section class="history-heading">
+
             <div>
-                <span class="history-label">TRANSACTION MANAGEMENT</span>
+
+                <span class="history-label">
+                    TRANSACTION MANAGEMENT
+                </span>
+
                 <h2>All Transactions</h2>
-                <p>Monitor your transaction activity and AI predictions.</p>
+
+                <p>
+                    Monitor your transaction activity and AI predictions.
+                </p>
+
             </div>
 
-            <a href="{{ url_for('detect') }}" class="new-transaction-btn">
+            <a href="{{ url_for('detect') }}"
+               class="new-transaction-btn">
+
                 + Analyze New Transaction
+
             </a>
+
         </section>
 
+
         <!-- Statistics -->
+
         <section class="history-stats">
 
             <div class="history-stat-card">
-                <div class="stat-icon total-icon">▤</div>
+
+                <div class="stat-icon total-icon">
+                    ▤
+                </div>
+
                 <div>
                     <span>Total Transactions</span>
                     <h3>{{ total_count }}</h3>
                 </div>
+
             </div>
 
+
             <div class="history-stat-card">
-                <div class="stat-icon fraud-icon">⚠</div>
+
+                <div class="stat-icon fraud-icon">
+                    ⚠
+                </div>
+
                 <div>
                     <span>Fraud Transactions</span>
                     <h3>{{ fraud_count }}</h3>
                 </div>
+
             </div>
 
+
             <div class="history-stat-card">
-                <div class="stat-icon safe-icon">✓</div>
+
+                <div class="stat-icon safe-icon">
+                    ✓
+                </div>
+
                 <div>
                     <span>Legitimate Transactions</span>
                     <h3>{{ legitimate_count }}</h3>
                 </div>
+
             </div>
 
         </section>
 
-        <!-- Search and Filter -->
+
+        <!-- Transaction Records Panel -->
+
         <section class="history-panel">
 
             <div class="history-panel-heading">
+
                 <div>
+
                     <h3>Transaction Records</h3>
+
                     <p>
-                        Showing {{ transactions|length }} matching transaction(s).
+                        Showing {{ transactions|length }}
+                        matching transaction(s).
                     </p>
+
                 </div>
+
+                <!-- Export CSV Button -->
+
+                <a href="{{ url_for(
+                    'export_transactions',
+                    q=search_query,
+                    status=selected_status
+                ) }}"
+                   class="export-csv-btn">
+
+                    ↓ Export CSV
+
+                </a>
+
             </div>
+
+
+            <!-- Search and Filter -->
 
             <form method="GET"
                   action="{{ url_for('transactions') }}"
                   class="history-filters">
 
                 <div class="history-search">
+
                     <span>⌕</span>
+
                     <input
                         type="search"
                         name="q"
                         value="{{ search_query }}"
                         placeholder="Search ID, transaction type or location..."
                     >
+
                 </div>
 
+
                 <select name="status" aria-label="Filter by status">
+
                     <option value="all"
                         {% if selected_status == 'all' %}selected{% endif %}>
                         All Transactions
@@ -143,25 +220,33 @@
                         {% if selected_status == 'legitimate' %}selected{% endif %}>
                         Legitimate Only
                     </option>
+
                 </select>
+
 
                 <button type="submit" class="filter-btn">
                     Apply Filter
                 </button>
 
+
                 <a href="{{ url_for('transactions') }}"
                    class="reset-filter-btn">
+
                     Reset
+
                 </a>
 
             </form>
 
+
             <!-- Transactions Table -->
+
             <div class="history-table-wrapper">
 
                 <table class="history-table">
 
                     <thead>
+
                         <tr>
                             <th>Transaction ID</th>
                             <th>Amount</th>
@@ -171,79 +256,125 @@
                             <th>Risk Score</th>
                             <th>Date</th>
                         </tr>
+
                     </thead>
+
 
                     <tbody>
 
                         {% for transaction in transactions %}
 
                         <tr>
+
                             <td class="transaction-id">
                                 #{{ transaction.id }}
                             </td>
+
 
                             <td class="transaction-amount">
                                 ₹{{ "%.2f"|format(transaction.amount|float) }}
                             </td>
 
+
                             <td>
+
                                 <span class="type-badge">
                                     {{ transaction.transaction_type }}
                                 </span>
+
                             </td>
 
-                            <td>{{ transaction.location }}</td>
 
                             <td>
+                                {{ transaction.location }}
+                            </td>
+
+
+                            <td>
+
                                 {% if transaction.prediction|lower == 'fraud' %}
+
                                     <span class="status-badge fraud-badge">
                                         ● Fraud
                                     </span>
+
                                 {% else %}
+
                                     <span class="status-badge legitimate-badge">
                                         ● Legitimate
                                     </span>
+
                                 {% endif %}
+
                             </td>
 
+
                             <td>
+
                                 <div class="table-risk">
-                                    <span>{{ "%.2f"|format(transaction.risk_score|float) }}%</span>
+
+                                    <span>
+                                        {{ "%.2f"|format(transaction.risk_score|float) }}%
+                                    </span>
+
                                     <div class="table-risk-track">
+
                                         <div
                                             class="table-risk-fill"
                                             data-risk="{{ transaction.risk_score }}"
                                         ></div>
+
                                     </div>
+
                                 </div>
+
                             </td>
+
 
                             <td class="transaction-date">
                                 {{ transaction.created_at }}
                             </td>
+
                         </tr>
+
 
                         {% else %}
 
                         <tr>
+
                             <td colspan="7">
+
                                 <div class="history-empty">
+
                                     <div>📂</div>
+
                                     <h3>No Transactions Found</h3>
+
                                     <p>
+
                                         {% if search_query or selected_status != 'all' %}
+
                                             Try changing your search or filter.
+
                                         {% else %}
+
                                             Analyze your first transaction to see it here.
+
                                         {% endif %}
+
                                     </p>
 
                                     <a href="{{ url_for('detect') }}"
                                        class="new-transaction-btn">
+
                                         Analyze Transaction
+
                                     </a>
+
                                 </div>
+
                             </td>
+
                         </tr>
 
                         {% endfor %}
@@ -260,7 +391,11 @@
 
 </div>
 
+
+<!-- Risk Score Progress Bar -->
+
 <script>
+
 document.addEventListener("DOMContentLoaded", function () {
 
     document.querySelectorAll(".table-risk-fill").forEach(function (bar) {
@@ -278,6 +413,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 });
+
 </script>
 
 {% endblock %}

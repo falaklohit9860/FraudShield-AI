@@ -499,3 +499,38 @@
         box-sizing: border-box;
     }
 }
+
+
+/* Export CSV Button */
+
+.export-csv-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    background: #e8f5ee;
+    color: #16834a;
+    border: 1px solid #bce5cd;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: 0.3s ease;
+}
+
+.export-csv-btn:hover {
+    background: #16834a;
+    color: #ffffff;
+    border-color: #16834a;
+    transform: translateY(-2px);
+}
+
+.history-panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}

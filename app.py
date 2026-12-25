@@ -3,6 +3,9 @@ import os
 import sqlite3
 import secrets
 import logging
+import csv
+import io
+
 from datetime import datetime, timedelta
 from functools import wraps
 
@@ -16,7 +19,8 @@ from flask import (
     redirect,
     url_for,
     flash,
-    session
+    session,
+    Response
 )
 
 from werkzeug.security import (
@@ -118,10 +122,7 @@ def register():
         name = request.form.get("name", "").strip()
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
-        confirm_password = request.form.get(
-            "confirm_password",
-            ""
-        )
+        confirm_password = request.form.get("confirm_password", "")
 
         if not name or not email or not password:
             flash("Please fill in all required fields.", "error")
@@ -481,52 +482,209 @@ def transactions():
 
 
 # ==========================================
-# 10. FRAUD REPORTS ROUTE
+# 10. EXPORT TRANSACTIONS AS CSV
+# ==========================================
+
+@app.route("/transactions/export")
+@login_required
+def export_transactions():
+
+    user_id = session["user_id"]
+
+    search_query = request.args.get(
+        "q",
+        ""
+    ).strip()
+
+    selected_status = request.args.get(
+        "status",
+        "all"
+    ).lower()
+
+    if selected_status not in ["all", "fraud", "legitimate"]:
+        selected_status = "all"
+
+    conditions = ["user_id = ?"]
+    parameters = [user_id]
+
+    # Apply search filter
+    if search_query:
+
+        search_pattern = f"%{search_query}%"
+
+        conditions.append(
+            """
+            (
+                CAST(id AS TEXT) LIKE ?
+                OR transaction_type LIKE ?
+                OR location LIKE ?
+            )
+            """
+        )
+
+        parameters.extend([
+            search_pattern,
+            search_pattern,
+            search_pattern
+        ])
+
+    # Apply status filter
+    if selected_status in ["fraud", "legitimate"]:
+
+        conditions.append(
+            "LOWER(prediction) = ?"
+        )
+
+        parameters.append(selected_status)
+
+    where_clause = " AND ".join(conditions)
+
+    conn = get_connection()
+
+    try:
+
+        transactions_data = conn.execute(
+            f"""
+            SELECT
+                id,
+                amount,
+                transaction_type,
+                location,
+                prediction,
+                risk_score,
+                created_at
+            FROM transactions
+            WHERE {where_clause}
+            ORDER BY id DESC
+            """,
+            parameters
+        ).fetchall()
+
+    finally:
+        conn.close()
+
+    # Create CSV in memory
+    output = io.StringIO()
+
+    writer = csv.writer(output)
+
+    writer.writerow([
+        "Transaction ID",
+        "Amount",
+        "Transaction Type",
+        "Location",
+        "Prediction",
+        "Risk Score",
+        "Date"
+    ])
+
+    for transaction in transactions_data:
+
+        writer.writerow([
+            transaction["id"],
+            transaction["amount"],
+            transaction["transaction_type"],
+            transaction["location"],
+            transaction["prediction"],
+            transaction["risk_score"],
+            transaction["created_at"]
+        ])
+
+    # Return downloadable CSV file
+    response = Response(
+        output.getvalue(),
+        mimetype="text/csv"
+    )
+
+    response.headers["Content-Disposition"] = (
+        "attachment; filename=FraudShield_Transactions.csv"
+    )
+
+    return response
+
+
+# ==========================================
+# 11. FRAUD REPORTS ROUTE
 # ==========================================
 
 @app.route("/reports")
 @login_required
 def reports():
+
     user_id = session["user_id"]
+
     conn = get_connection()
 
     try:
+
         summary = conn.execute(
             """
             SELECT
                 COUNT(*) AS total,
-                SUM(CASE WHEN LOWER(prediction) = 'fraud' THEN 1 ELSE 0 END) AS fraud,
-                SUM(CASE WHEN LOWER(prediction) = 'legitimate' THEN 1 ELSE 0 END) AS legitimate,
-                AVG(CASE WHEN LOWER(prediction) = 'fraud' THEN risk_score END) AS avg_fraud_risk
+                SUM(
+                    CASE
+                        WHEN LOWER(prediction) = 'fraud'
+                        THEN 1 ELSE 0
+                    END
+                ) AS fraud,
+                SUM(
+                    CASE
+                        WHEN LOWER(prediction) = 'legitimate'
+                        THEN 1 ELSE 0
+                    END
+                ) AS legitimate,
+                AVG(
+                    CASE
+                        WHEN LOWER(prediction) = 'fraud'
+                        THEN risk_score
+                    END
+                ) AS avg_fraud_risk
             FROM transactions
             WHERE user_id = ?
-            """, (user_id,)
+            """,
+            (user_id,)
         ).fetchone()
 
         high_risk = conn.execute(
             """
-            SELECT * FROM transactions
-            WHERE user_id = ? AND CAST(risk_score AS REAL) >= 70
+            SELECT *
+            FROM transactions
+            WHERE user_id = ?
+            AND CAST(risk_score AS REAL) >= 70
             ORDER BY CAST(risk_score AS REAL) DESC, id DESC
             LIMIT 10
-            """, (user_id,)
+            """,
+            (user_id,)
         ).fetchall()
 
         recent_fraud = conn.execute(
             """
-            SELECT * FROM transactions
-            WHERE user_id = ? AND LOWER(prediction) = 'fraud'
-            ORDER BY id DESC LIMIT 10
-            """, (user_id,)
+            SELECT *
+            FROM transactions
+            WHERE user_id = ?
+            AND LOWER(prediction) = 'fraud'
+            ORDER BY id DESC
+            LIMIT 10
+            """,
+            (user_id,)
         ).fetchall()
+
     finally:
         conn.close()
 
     total = summary["total"] or 0
     fraud = summary["fraud"] or 0
     legitimate = summary["legitimate"] or 0
-    fraud_rate = round((fraud / total) * 100, 2) if total else 0
-    average_fraud_risk = round(summary["avg_fraud_risk"] or 0, 2)
+
+    fraud_rate = round(
+        (fraud / total) * 100,
+        2
+    ) if total else 0
+
+    average_fraud_risk = round(
+        summary["avg_fraud_risk"] or 0,
+        2
+    )
 
     return render_template(
         "reports.html",
@@ -541,7 +699,7 @@ def reports():
 
 
 # ==========================================
-# 11. FRAUD DETECTION ROUTE
+# 12. FRAUD DETECTION ROUTE
 # ==========================================
 
 @app.route("/detect", methods=["GET", "POST"])
@@ -722,7 +880,7 @@ def detect():
 
 
 # ==========================================
-# 12. LOGOUT ROUTE
+# 13. LOGOUT ROUTE
 # ==========================================
 
 @app.route("/logout")
@@ -736,7 +894,7 @@ def logout():
 
 
 # ==========================================
-# 13. RUN APPLICATION
+# 14. RUN APPLICATION
 # ==========================================
 
 if __name__ == "__main__":
