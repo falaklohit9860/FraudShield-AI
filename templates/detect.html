@@ -1,100 +1,162 @@
 
 {% extends "base.html" %}
 
-{% block title %}Fraud Detection | FraudShield AI{% endblock %}
+{% block title %}Detect Fraud | FraudShield AI{% endblock %}
 
 {% block content %}
 
-<div class="app-layout">
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/detect.css') }}">
 
-    <!-- Sidebar -->
-    <aside class="sidebar">
-        <div class="brand">
-            <div class="brand-icon">🛡️</div>
-            <div>
-                <h2>FraudShield AI</h2>
-                <span>Financial Security</span>
+<div class="fs-dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="fs-sidebar">
+
+        <div class="fs-brand">
+            <img
+                src="{{ url_for('static', filename='images/fraudshield-logo.png') }}"
+                alt="FraudShield AI"
+                class="fs-brand-image">
+
+            <div class="fs-brand-text">
+                <h2>FraudShield <span>AI</span></h2>
+                <small>AI SECURITY SYSTEM</small>
             </div>
         </div>
 
-        <nav class="sidebar-nav">
-            <a href="{{ url_for('dashboard') }}" class="nav-link">
-                <span>▦</span> Dashboard
+        <div class="fs-nav-label">WORKSPACE</div>
+
+        <nav class="fs-nav">
+
+            <a href="{{ url_for('dashboard') }}" class="fs-nav-link">
+                <span class="fs-nav-icon">▦</span>
+                <span>Dashboard</span>
             </a>
 
-            <a href="{{ url_for('detect') }}" class="nav-link active">
-                <span>⌕</span> Detect Fraud
+            <a href="{{ url_for('detect') }}" class="fs-nav-link active">
+                <span class="fs-nav-icon">⌕</span>
+                <span>Detect Fraud</span>
             </a>
 
-            <a href="{{ url_for('transactions') }}" class="nav-link">
-                <span>▤</span> Transactions
+            <a href="{{ url_for('transactions') }}" class="fs-nav-link">
+                <span class="fs-nav-icon">▤</span>
+                <span>Transactions</span>
             </a>
 
-            <a href="{{ url_for('reports') }}" class="nav-link">
-                <span>▧</span> Fraud Reports
+            <a href="{{ url_for('reports') }}" class="fs-nav-link">
+                <span class="fs-nav-icon">◈</span>
+                <span>Fraud Reports</span>
             </a>
+
         </nav>
 
-        <div class="sidebar-bottom">
-            <a href="{{ url_for('logout') }}" class="nav-link logout-link">
+        <div class="fs-sidebar-bottom">
+
+            <div class="fs-user">
+                <div class="fs-avatar">
+                    {{ session.get('user_name', 'U')[0] | upper }}
+                </div>
+
+                <div class="fs-user-info">
+                    <strong>{{ session.get('user_name', 'User') }}</strong>
+                    <span>{{ session.get('user_role', 'User') }}</span>
+                </div>
+            </div>
+
+            <a href="{{ url_for('logout') }}" class="fs-logout">
                 <span>↪</span> Logout
             </a>
+
         </div>
+
     </aside>
 
-    <!-- Main Content -->
-    <main class="main-content">
 
-        <header class="topbar">
+    <!-- MAIN CONTENT -->
+    <main class="fs-main">
+
+        <!-- HEADER -->
+        <header class="fs-header">
+
             <div>
-                <h1>Fraud Detection</h1>
+                <div class="fs-eyebrow">AI SECURITY ANALYSIS</div>
+                <h1>Detect Fraud</h1>
                 <p>Analyze financial transactions using machine learning.</p>
             </div>
 
-            <div class="user-profile">
-                <div class="user-avatar">
-                    {{ session.get('user_name', 'U')[0]|upper }}
+            <div class="fs-header-right">
+
+                <div class="fs-online">
+                    <span class="fs-online-dot"></span>
+                    System Online
                 </div>
-                <span>{{ session.get('user_name', 'User') }}</span>
+
+                <div class="fs-header-avatar">
+                    {{ session.get('user_name', 'U')[0] | upper }}
+                </div>
+
             </div>
+
         </header>
 
-        <section class="detect-intro">
-            <div>
-                <span class="section-label">AI POWERED ANALYSIS</span>
+
+        <!-- INTRODUCTION -->
+        <section class="fd-intro">
+
+            <div class="fd-intro-content">
+
+                <span class="fd-intro-tag">AI-POWERED ANALYSIS</span>
+
                 <h2>Check Transaction Security</h2>
+
                 <p>
-                    Enter the transaction details below. FraudShield AI
-                    will analyze the transaction and estimate its fraud risk.
+                    Enter transaction details below. FraudShield AI will
+                    analyze the financial activity and estimate its fraud risk
+                    using a machine learning model.
                 </p>
+
             </div>
-            <div class="detect-intro-icon">🔍</div>
+
+            <div class="fd-intro-icon">⌕</div>
+
         </section>
 
+
         {% if error %}
-        <div class="detect-error">
+        <div class="fd-error">
             <strong>⚠ Error:</strong> {{ error }}
         </div>
         {% endif %}
 
-        <div class="detect-grid">
 
-            <!-- Transaction Form -->
-            <section class="panel detect-form-panel">
-                <div class="panel-heading">
+        <!-- DETECTION GRID -->
+        <div class="fd-grid">
+
+
+            <!-- TRANSACTION FORM -->
+            <section class="fd-panel fd-form-panel">
+
+                <div class="fd-panel-heading">
+
                     <div>
-                        <h3>Transaction Details</h3>
+                        <h2>Transaction Details</h2>
                         <p>Provide accurate transaction information.</p>
                     </div>
-                    <span class="form-step">01 / INPUT</span>
+
+                    <span class="fd-step">01 / INPUT</span>
+
                 </div>
+
 
                 <form method="POST" action="{{ url_for('detect') }}">
 
-                    <div class="detect-fields">
+                    <div class="fd-fields">
 
-                        <div class="detect-field">
+
+                        <div class="fd-field">
                             <label for="step">Transaction Step</label>
+
                             <input
                                 type="number"
                                 id="step"
@@ -102,32 +164,41 @@
                                 min="1"
                                 value="{{ request.form.get('step', '') }}"
                                 placeholder="Example: 100"
-                                required
-                            >
+                                required>
+
                             <small>Transaction time step from the dataset.</small>
                         </div>
 
-                        <div class="detect-field">
+
+                        <div class="fd-field">
                             <label for="transaction_type">Transaction Type</label>
+
                             <select
                                 id="transaction_type"
                                 name="transaction_type"
-                                required
-                            >
+                                required>
+
                                 <option value="">Select transaction type</option>
+
                                 {% for item in ['PAYMENT', 'TRANSFER', 'CASH_OUT', 'DEBIT', 'CASH_IN'] %}
+
                                 <option
                                     value="{{ item }}"
-                                    {% if request.form.get('transaction_type') == item %}selected{% endif %}
-                                >
+                                    {% if request.form.get('transaction_type') == item %}selected{% endif %}>
+
                                     {{ item }}
+
                                 </option>
+
                                 {% endfor %}
+
                             </select>
                         </div>
 
-                        <div class="detect-field">
+
+                        <div class="fd-field">
                             <label for="amount">Transaction Amount (₹)</label>
+
                             <input
                                 type="number"
                                 id="amount"
@@ -136,24 +207,26 @@
                                 step="0.01"
                                 value="{{ request.form.get('amount', '') }}"
                                 placeholder="Example: 5000"
-                                required
-                            >
+                                required>
                         </div>
 
-                        <div class="detect-field">
+
+                        <div class="fd-field">
                             <label for="location">Transaction Location</label>
+
                             <input
                                 type="text"
                                 id="location"
                                 name="location"
                                 value="{{ request.form.get('location', '') }}"
                                 placeholder="Example: Mumbai"
-                                required
-                            >
+                                required>
                         </div>
 
-                        <div class="detect-field">
+
+                        <div class="fd-field">
                             <label for="oldbalanceOrg">Sender Old Balance</label>
+
                             <input
                                 type="number"
                                 id="oldbalanceOrg"
@@ -162,12 +235,13 @@
                                 step="0.01"
                                 value="{{ request.form.get('oldbalanceOrg', '') }}"
                                 placeholder="Example: 10000"
-                                required
-                            >
+                                required>
                         </div>
 
-                        <div class="detect-field">
+
+                        <div class="fd-field">
                             <label for="newbalanceOrig">Sender New Balance</label>
+
                             <input
                                 type="number"
                                 id="newbalanceOrig"
@@ -176,12 +250,13 @@
                                 step="0.01"
                                 value="{{ request.form.get('newbalanceOrig', '') }}"
                                 placeholder="Example: 5000"
-                                required
-                            >
+                                required>
                         </div>
 
-                        <div class="detect-field">
+
+                        <div class="fd-field">
                             <label for="oldbalanceDest">Receiver Old Balance</label>
+
                             <input
                                 type="number"
                                 id="oldbalanceDest"
@@ -190,12 +265,13 @@
                                 step="0.01"
                                 value="{{ request.form.get('oldbalanceDest', '') }}"
                                 placeholder="Example: 2000"
-                                required
-                            >
+                                required>
                         </div>
 
-                        <div class="detect-field">
+
+                        <div class="fd-field">
                             <label for="newbalanceDest">Receiver New Balance</label>
+
                             <input
                                 type="number"
                                 id="newbalanceDest"
@@ -204,107 +280,153 @@
                                 step="0.01"
                                 value="{{ request.form.get('newbalanceDest', '') }}"
                                 placeholder="Example: 7000"
-                                required
-                            >
+                                required>
                         </div>
 
                     </div>
 
-                    <button type="submit" class="detect-submit">
-                        <span>🔍</span>
+
+                    <button type="submit" class="fd-submit-btn">
+                        <span>⌕</span>
                         Analyze Transaction
+                        <span class="fd-btn-arrow">→</span>
                     </button>
 
-                    <p class="form-security-note">
-                        🔒 Transaction information is processed for analysis.
+                    <p class="fd-security-note">
+                        <span>◆</span>
+                        Transaction information is processed for AI analysis.
                     </p>
 
                 </form>
+
             </section>
 
-            <!-- Result Panel -->
-            <section class="panel detect-result-panel">
-                <div class="panel-heading">
+
+            <!-- RESULT PANEL -->
+            <section class="fd-panel fd-result-panel">
+
+                <div class="fd-panel-heading">
+
                     <div>
-                        <h3>Analysis Result</h3>
+                        <h2>Analysis Result</h2>
                         <p>Machine learning prediction</p>
                     </div>
-                    <span class="form-step">02 / RESULT</span>
+
+                    <span class="fd-step">02 / RESULT</span>
+
                 </div>
+
 
                 {% if prediction is defined and prediction is not none %}
 
-                    <div class="result-card">
+                <div class="fd-result-card">
 
-                        {% if prediction|string|lower in ['fraud', '1', 'true'] %}
-                            <div class="result-icon risk-high">⚠</div>
-                            <h2 class="risk-high-text">Fraud Detected</h2>
-                            <p>
-                                This transaction has been classified as potentially fraudulent.
-                            </p>
-                        {% else %}
-                            <div class="result-icon risk-safe">✓</div>
-                            <h2 class="risk-safe-text">Legitimate Transaction</h2>
-                            <p>
-                                This transaction has been classified as legitimate by the model.
-                            </p>
-                        {% endif %}
+                    {% if prediction|string|lower in ['fraud', '1', 'true'] %}
 
-                        <div class="risk-section">
-                            <div class="risk-heading">
-                                <span>Fraud Risk Score</span>
-                                <strong>{{ risk_score }}%</strong>
-                            </div>
+                    <div class="fd-result-icon fd-risk-high">!</div>
 
-                            <div class="risk-progress">
-                                <div
-                                    class="risk-progress-fill"
-                                    data-risk-score="{{ risk_score }}"
-                                ></div>
-                            </div>
-                            <small>Estimated probability of fraud.</small>
+                    <h2 class="fd-risk-high-text">Fraud Detected</h2>
+
+                    <p>
+                        This transaction has been classified as potentially fraudulent.
+                    </p>
+
+                    {% else %}
+
+                    <div class="fd-result-icon fd-risk-safe">✓</div>
+
+                    <h2 class="fd-risk-safe-text">Legitimate Transaction</h2>
+
+                    <p>
+                        This transaction has been classified as legitimate by the model.
+                    </p>
+
+                    {% endif %}
+
+
+                    <!-- RISK SCORE -->
+                    <div class="fd-risk-section">
+
+                        <div class="fd-risk-heading">
+                            <span>Fraud Risk Score</span>
+                            <strong>{{ risk_score }}%</strong>
                         </div>
 
-                        <div class="result-details">
-                            <div>
-                                <span>Prediction</span>
-                                <strong>{{ prediction }}</strong>
+                        <div class="fd-risk-progress">
+
+                            <div
+                                class="fd-risk-fill"
+                                data-risk-score="{{ risk_score }}">
                             </div>
 
-                            <div>
-                                <span>Transaction Amount</span>
-                                <strong>₹{{ "%.2f"|format(request.form.get('amount', 0)|float) }}</strong>
-                            </div>
-
-                            <div>
-                                <span>Transaction Type</span>
-                                <strong>{{ request.form.get('transaction_type', '-') }}</strong>
-                            </div>
-
-                            <div>
-                                <span>Location</span>
-                                <strong>{{ request.form.get('location', '-') }}</strong>
-                            </div>
                         </div>
 
-                        <div class="result-disclaimer">
-                            <strong>Note:</strong>
-                            This is an AI-generated prediction, not a confirmed
-                            financial fraud determination.
+                        <small>Estimated probability of fraud.</small>
+
+                    </div>
+
+
+                    <!-- TRANSACTION INFORMATION -->
+                    <div class="fd-result-details">
+
+                        <div>
+                            <span>Prediction</span>
+                            <strong>{{ prediction }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Transaction Amount</span>
+                            <strong>
+                                ₹{{ "%.2f"|format(request.form.get('amount', 0)|float) }}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Transaction Type</span>
+                            <strong>
+                                {{ request.form.get('transaction_type', '-') }}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Location</span>
+                            <strong>
+                                {{ request.form.get('location', '-') }}
+                            </strong>
                         </div>
 
                     </div>
+
+
+                    <div class="fd-disclaimer">
+                        <strong>Important Note</strong>
+                        <p>
+                            This is an AI-generated prediction, not a confirmed
+                            financial fraud determination.
+                        </p>
+                    </div>
+
+                </div>
+
 
                 {% else %}
 
-                    <div class="result-placeholder">
-                        <div class="placeholder-icon">📊</div>
-                        <h3>Waiting for Analysis</h3>
-                        <p>
-                            Submit transaction details to see the AI prediction,
-                            fraud risk score, and analysis result here.
-                        </p>
+                <div class="fd-placeholder">
+
+                    <div class="fd-placeholder-icon">◈</div>
+
+                    <h3>Waiting for Analysis</h3>
+
+                    <p>
+                        Submit transaction details to see the AI prediction,
+                        fraud risk score and analysis result here.
+                    </p>
+
+                    <div class="fd-placeholder-status">
+                        <span></span> MODEL READY
                     </div>
+
+                </div>
 
                 {% endif %}
 
@@ -312,14 +434,26 @@
 
         </div>
 
+
+        <!-- FOOTER -->
+        <footer class="fd-footer">
+            <span>FraudShield AI © 2026</span>
+            <span>Intelligent Financial Fraud Detection</span>
+        </footer>
+
     </main>
+
 </div>
 
+
+<!-- RISK SCORE SCRIPT -->
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-    const riskBars = document.querySelectorAll(".risk-progress-fill");
+
+    const riskBars = document.querySelectorAll(".fd-risk-fill");
 
     riskBars.forEach(function (bar) {
+
         let score = Number(bar.dataset.riskScore);
 
         if (!Number.isFinite(score)) {
@@ -327,8 +461,11 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         score = Math.max(0, Math.min(100, score));
+
         bar.style.width = score + "%";
+
     });
+
 });
 </script>
 

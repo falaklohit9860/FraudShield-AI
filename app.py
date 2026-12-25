@@ -119,54 +119,176 @@ def register():
 
     if request.method == "POST":
 
-        name = request.form.get("name", "").strip()
-        email = request.form.get("email", "").strip().lower()
-        password = request.form.get("password", "")
-        confirm_password = request.form.get("confirm_password", "")
+        name = request.form.get(
+            "name", ""
+        ).strip()
 
+        email = request.form.get(
+            "email", ""
+        ).strip().lower()
+
+        password = request.form.get(
+            "password", ""
+        )
+
+        confirm_password = request.form.get(
+            "confirm_password", ""
+        )
+
+        # Validate fields
         if not name or not email or not password:
-            flash("Please fill in all required fields.", "error")
+
+            flash(
+                "Please fill in all required fields.",
+                "error"
+            )
+
+            return render_template("register.html")
+
+        if len(name) > 100:
+
+            flash(
+                "Name must not exceed 100 characters.",
+                "error"
+            )
+
+            return render_template("register.html")
+
+        if len(email) > 254 or "@" not in email:
+
+            flash(
+                "Please enter a valid email address.",
+                "error"
+            )
+
             return render_template("register.html")
 
         if len(password) < 8:
-            flash("Password must contain at least 8 characters.", "error")
+
+            flash(
+                "Password must contain at least 8 characters.",
+                "error"
+            )
+
             return render_template("register.html")
 
         if confirm_password and password != confirm_password:
-            flash("Passwords do not match.", "error")
+
+            flash(
+                "Passwords do not match.",
+                "error"
+            )
+
             return render_template("register.html")
 
-        password_hash = generate_password_hash(password)
-
-        conn = get_connection()
+        conn = None
 
         try:
-            conn.execute(
+
+            conn = get_connection()
+
+            # Check whether email already exists
+            existing_user = conn.execute(
                 """
-                INSERT INTO users (name, email, password)
-                VALUES (?, ?, ?)
+                SELECT id
+                FROM users
+                WHERE LOWER(email) = LOWER(?)
                 """,
-                (name, email, password_hash)
+                (email,)
+            ).fetchone()
+
+            if existing_user:
+
+                flash(
+                    "This email is already registered. Please login.",
+                    "error"
+                )
+
+                return render_template("register.html")
+
+            # Hash password
+            password_hash = generate_password_hash(password)
+
+            # Insert new user
+            cursor = conn.execute(
+                """
+                INSERT INTO users
+                (name, email, password, role)
+                VALUES (?, ?, ?, ?)
+                """,
+                (
+                    name,
+                    email,
+                    password_hash,
+                    "user"
+                )
             )
 
             conn.commit()
 
+            if cursor.lastrowid is None:
+                raise RuntimeError("User account was not created.")
+
+            app.logger.info(
+                "New user registered successfully. User ID: %s",
+                cursor.lastrowid
+            )
+
             flash(
-                "Registration successful! Please login.",
+                "Registration successful! Please login with your account.",
                 "success"
             )
 
             return redirect(url_for("login"))
 
         except sqlite3.IntegrityError:
-            flash("This email is already registered.", "error")
 
-        except Exception:
-            app.logger.exception("Registration failed.")
-            flash("Unable to create your account.", "error")
+            if conn:
+                conn.rollback()
+
+            app.logger.exception(
+                "Registration database integrity error."
+            )
+
+            flash(
+                "This email is already registered or account details are invalid.",
+                "error"
+            )
+
+        except sqlite3.Error as e:
+
+            if conn:
+                conn.rollback()
+
+            app.logger.exception(
+                "SQLite registration error: %s",
+                str(e)
+            )
+
+            flash(
+                "Database Error: " + str(e),
+                "error"
+            )
+
+        except Exception as e:
+
+            if conn:
+                conn.rollback()
+
+            app.logger.exception(
+                "Registration failed: %s",
+                str(e)
+            )
+
+            flash(
+                "Registration Error: " + str(e),
+                "error"
+            )
 
         finally:
-            conn.close()
+
+            if conn:
+                conn.close()
 
     return render_template("register.html")
 
@@ -183,12 +305,18 @@ def login():
 
     if request.method == "POST":
 
-        email = request.form.get("email", "").strip().lower()
-        password = request.form.get("password", "")
+        email = request.form.get(
+            "email", ""
+        ).strip().lower()
+
+        password = request.form.get(
+            "password", ""
+        )
 
         conn = get_connection()
 
         try:
+
             user = conn.execute(
                 """
                 SELECT id, name, email, password, role
@@ -216,7 +344,10 @@ def login():
 
             return redirect(url_for("dashboard"))
 
-        flash("Invalid email or password.", "error")
+        flash(
+            "Invalid email or password.",
+            "error"
+        )
 
     return render_template("login.html")
 
@@ -327,6 +458,7 @@ def dashboard():
                 ).date()
 
             except (ValueError, TypeError):
+
                 try:
                     transaction_date = datetime.strptime(
                         str(created_at)[:10],
@@ -370,10 +502,7 @@ def transactions():
 
     user_id = session["user_id"]
 
-    search_query = request.args.get(
-        "q",
-        ""
-    ).strip()
+    search_query = request.args.get("q", "").strip()
 
     selected_status = request.args.get(
         "status",
@@ -392,7 +521,6 @@ def transactions():
     conditions = ["user_id = ?"]
     parameters = [user_id]
 
-    # Search by transaction ID, type or location
     if search_query:
 
         search_pattern = f"%{search_query}%"
@@ -413,7 +541,6 @@ def transactions():
             search_pattern
         ])
 
-    # Filter by prediction status
     if selected_status in ["fraud", "legitimate"]:
 
         conditions.append(
@@ -482,7 +609,7 @@ def transactions():
 
 
 # ==========================================
-# 10. EXPORT TRANSACTIONS AS CSV
+# 10. EXPORT TRANSACTIONS
 # ==========================================
 
 @app.route("/transactions/export")
@@ -491,10 +618,7 @@ def export_transactions():
 
     user_id = session["user_id"]
 
-    search_query = request.args.get(
-        "q",
-        ""
-    ).strip()
+    search_query = request.args.get("q", "").strip()
 
     selected_status = request.args.get(
         "status",
@@ -507,7 +631,6 @@ def export_transactions():
     conditions = ["user_id = ?"]
     parameters = [user_id]
 
-    # Apply search filter
     if search_query:
 
         search_pattern = f"%{search_query}%"
@@ -528,7 +651,6 @@ def export_transactions():
             search_pattern
         ])
 
-    # Apply status filter
     if selected_status in ["fraud", "legitimate"]:
 
         conditions.append(
@@ -563,7 +685,6 @@ def export_transactions():
     finally:
         conn.close()
 
-    # Create CSV in memory
     output = io.StringIO()
 
     writer = csv.writer(output)
@@ -590,7 +711,6 @@ def export_transactions():
             transaction["created_at"]
         ])
 
-    # Return downloadable CSV file
     response = Response(
         output.getvalue(),
         mimetype="text/csv"
@@ -604,7 +724,7 @@ def export_transactions():
 
 
 # ==========================================
-# 11. FRAUD REPORTS ROUTE
+# 11. FRAUD REPORTS
 # ==========================================
 
 @app.route("/reports")
@@ -699,7 +819,7 @@ def reports():
 
 
 # ==========================================
-# 12. FRAUD DETECTION ROUTE
+# 12. FRAUD DETECTION
 # ==========================================
 
 @app.route("/detect", methods=["GET", "POST"])
@@ -880,7 +1000,7 @@ def detect():
 
 
 # ==========================================
-# 13. LOGOUT ROUTE
+# 13. LOGOUT
 # ==========================================
 
 @app.route("/logout")
@@ -888,7 +1008,10 @@ def logout():
 
     session.clear()
 
-    flash("You have been logged out.", "success")
+    flash(
+        "You have been logged out.",
+        "success"
+    )
 
     return redirect(url_for("login"))
 

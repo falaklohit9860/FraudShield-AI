@@ -1682,3 +1682,52 @@ textarea {
         grid-template-columns: 1fr;
     }
 }
+
+/* =====================================
+   FRAUDSHIELD AI IMAGE LOGO
+===================================== */
+
+.brand-logo,
+.mobile-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-image {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    display: block;
+    flex-shrink: 0;
+    border-radius: 12px;
+}
+
+.brand-logo span,
+.mobile-logo span {
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.6px;
+}
+
+.brand-logo strong,
+.mobile-logo strong {
+    color: #06d6f5;
+}
+
+.mobile-logo {
+    margin-bottom: 35px;
+}
+
+.mobile-logo .brand-image {
+    width: 46px;
+    height: 46px;
+}
+
+@media (max-width: 768px) {
+    .brand-logo .brand-image {
+        width: 44px;
+        height: 44px;
+    }
+}

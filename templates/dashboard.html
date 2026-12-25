@@ -11,94 +11,138 @@
 
     <!-- SIDEBAR -->
     <aside class="fs-sidebar">
+
+        <!-- FRAUDSHIELD LOGO -->
         <div class="fs-brand">
-            <div class="fs-brand-icon">F</div>
-            <div>
-                <h2>FraudShield</h2>
-                <span>AI SECURITY SYSTEM</span>
+
+            <img
+                src="{{ url_for('static', filename='images/fraudshield-logo.png') }}"
+                alt="FraudShield AI Logo"
+                class="fs-brand-image">
+
+            <div class="fs-brand-text">
+                <h2>FraudShield <span>AI</span></h2>
+                <small>AI SECURITY SYSTEM</small>
             </div>
+
         </div>
 
         <div class="fs-nav-label">WORKSPACE</div>
 
         <nav class="fs-nav">
+
             <a href="{{ url_for('dashboard') }}" class="fs-nav-link active">
                 <span class="fs-nav-icon">▦</span>
                 <span>Dashboard</span>
             </a>
+
             <a href="{{ url_for('detect') }}" class="fs-nav-link">
                 <span class="fs-nav-icon">⌕</span>
                 <span>Detect Fraud</span>
             </a>
+
             <a href="{{ url_for('transactions') }}" class="fs-nav-link">
                 <span class="fs-nav-icon">▤</span>
                 <span>Transactions</span>
             </a>
+
             <a href="{{ url_for('reports') }}" class="fs-nav-link">
                 <span class="fs-nav-icon">◈</span>
                 <span>Fraud Reports</span>
             </a>
+
         </nav>
 
+        <!-- SIDEBAR BOTTOM -->
         <div class="fs-sidebar-bottom">
+
             <div class="fs-user">
+
                 <div class="fs-avatar">
                     {{ session.get('user_name', 'U')[0] | upper }}
                 </div>
+
                 <div class="fs-user-info">
                     <strong>{{ session.get('user_name', 'User') }}</strong>
                     <span>{{ session.get('user_role', 'User') }}</span>
                 </div>
+
             </div>
 
             <a href="{{ url_for('logout') }}" class="fs-logout">
                 <span>↪</span> Logout
             </a>
+
         </div>
+
     </aside>
+
 
     <!-- MAIN CONTENT -->
     <main class="fs-main">
 
+        <!-- HEADER -->
         <header class="fs-header">
+
             <div>
                 <div class="fs-eyebrow">OVERVIEW</div>
+
                 <h1>Dashboard</h1>
+
                 <p>Monitor your financial transactions and fraud activity.</p>
             </div>
 
             <div class="fs-header-right">
+
                 <div class="fs-online">
                     <span class="fs-online-dot"></span>
                     System Online
                 </div>
+
                 <div class="fs-header-avatar">
                     {{ session.get('user_name', 'U')[0] | upper }}
                 </div>
+
             </div>
+
         </header>
 
-        <!-- WELCOME -->
+
+        <!-- WELCOME BANNER -->
         <section class="fs-welcome">
+
             <div class="fs-welcome-content">
-                <span class="fs-welcome-tag">AI-POWERED SECURITY</span>
-                <h2>Welcome back, {{ session.get('user_name', 'User') }}!</h2>
+
+                <span class="fs-welcome-tag">
+                    AI-POWERED SECURITY
+                </span>
+
+                <h2>
+                    Welcome back, {{ session.get('user_name', 'User') }}!
+                </h2>
+
                 <p>
                     Your financial activity is being monitored by FraudShield AI.
                     Review your latest insights below.
                 </p>
+
                 <a href="{{ url_for('detect') }}" class="fs-primary-btn">
                     + Analyze Transaction
                 </a>
+
             </div>
+
             <div class="fs-shield-art" aria-hidden="true">
                 <div class="fs-shield-glow"></div>
                 <div class="fs-shield-symbol">🛡</div>
             </div>
+
         </section>
 
-        <!-- STATISTICS -->
+
+        <!-- PERFORMANCE OVERVIEW -->
         <section class="fs-section">
+
             <div class="fs-section-heading">
                 <div>
                     <h2>Performance Overview</h2>
@@ -109,46 +153,64 @@
             <div class="fs-stats-grid">
 
                 <article class="fs-stat-card">
+
                     <div class="fs-stat-top">
                         <span>Total Transactions</span>
                         <div class="fs-stat-icon blue">▤</div>
                     </div>
+
                     <h3>{{ total }}</h3>
                     <p>All recorded transactions</p>
+
                 </article>
 
+
                 <article class="fs-stat-card">
+
                     <div class="fs-stat-top">
                         <span>Fraud Detected</span>
                         <div class="fs-stat-icon red">!</div>
                     </div>
+
                     <h3>{{ fraud }}</h3>
                     <p>Transactions classified as fraud</p>
+
                 </article>
 
+
                 <article class="fs-stat-card">
+
                     <div class="fs-stat-top">
                         <span>Legitimate</span>
                         <div class="fs-stat-icon green">✓</div>
                     </div>
+
                     <h3>{{ legitimate }}</h3>
                     <p>Transactions classified as safe</p>
+
                 </article>
 
+
                 <article class="fs-stat-card">
+
                     <div class="fs-stat-top">
                         <span>Fraud Rate</span>
                         <div class="fs-stat-icon purple">%</div>
                     </div>
+
                     <h3>{{ fraud_rate }}%</h3>
                     <p>Share of detected fraud</p>
+
                 </article>
 
             </div>
+
         </section>
 
-        <!-- CHARTS -->
+
+        <!-- TRANSACTION ANALYTICS -->
         <section class="fs-section">
+
             <div class="fs-section-heading">
                 <div>
                     <h2>Transaction Analytics</h2>
@@ -159,50 +221,68 @@
             <div class="fs-charts-grid">
 
                 <article class="fs-panel">
+
                     <div class="fs-panel-heading">
                         <div>
                             <h3>Transaction Activity</h3>
                             <p>Fraud vs legitimate transactions</p>
                         </div>
+
                         <span class="fs-panel-tag">ACTIVITY</span>
                     </div>
+
                     <div class="fs-chart-area">
                         <canvas id="transactionChart"></canvas>
                     </div>
+
                 </article>
 
+
                 <article class="fs-panel">
+
                     <div class="fs-panel-heading">
                         <div>
                             <h3>Transaction Distribution</h3>
                             <p>Overall transaction breakdown</p>
                         </div>
+
                         <span class="fs-panel-tag">SUMMARY</span>
                     </div>
+
                     <div class="fs-chart-area fs-doughnut-area">
                         <canvas id="distributionChart"></canvas>
                     </div>
+
                 </article>
 
             </div>
+
         </section>
+
 
         <!-- RECENT TRANSACTIONS -->
         <section class="fs-section">
+
             <article class="fs-panel fs-transactions-panel">
 
                 <div class="fs-panel-heading fs-transactions-heading">
+
                     <div>
                         <h2>Recent Transactions</h2>
                         <p>Latest financial activity in your account</p>
                     </div>
+
                     <a href="{{ url_for('transactions') }}" class="fs-outline-btn">
                         View Transactions →
                     </a>
+
                 </div>
 
+
                 <div class="fs-table-wrap">
+
                     <table class="fs-table">
+
                         <thead>
                             <tr>
                                 <th>TRANSACTION ID</th>
@@ -215,54 +295,100 @@
                             </tr>
                         </thead>
 
+
                         <tbody>
+
                             {% for transaction in recent %}
+
                             <tr>
-                                <td class="fs-id">#{{ transaction.id }}</td>
+
+                                <td class="fs-id">
+                                    #{{ transaction.id }}
+                                </td>
+
                                 <td class="fs-amount">
                                     ₹{{ "%.2f"|format(transaction.amount|float) }}
                                 </td>
+
                                 <td>{{ transaction.transaction_type }}</td>
+
                                 <td>{{ transaction.location }}</td>
+
                                 <td>
+
                                     {% if transaction.prediction|lower == 'fraud' %}
-                                        <span class="fs-status fraud">● Fraud</span>
+
+                                        <span class="fs-status fraud">
+                                            ● Fraud
+                                        </span>
+
                                     {% else %}
-                                        <span class="fs-status safe">● Legitimate</span>
+
+                                        <span class="fs-status safe">
+                                            ● Legitimate
+                                        </span>
+
                                     {% endif %}
+
                                 </td>
+
                                 <td>
                                     <span class="fs-risk">
                                         {{ transaction.risk_score }}%
                                     </span>
                                 </td>
-                                <td class="fs-date">{{ transaction.created_at }}</td>
+
+                                <td class="fs-date">
+                                    {{ transaction.created_at }}
+                                </td>
+
                             </tr>
+
                             {% else %}
+
                             <tr>
                                 <td colspan="7" class="fs-empty">
+
                                     <div class="fs-empty-icon">▤</div>
+
                                     <strong>No transactions found</strong>
-                                    <span>Analyze your first transaction to see activity here.</span>
-                                    <a href="{{ url_for('detect') }}">Analyze Transaction →</a>
+
+                                    <span>
+                                        Analyze your first transaction to see activity here.
+                                    </span>
+
+                                    <a href="{{ url_for('detect') }}">
+                                        Analyze Transaction →
+                                    </a>
+
                                 </td>
                             </tr>
+
                             {% endfor %}
+
                         </tbody>
+
                     </table>
+
                 </div>
+
             </article>
+
         </section>
 
+
+        <!-- FOOTER -->
         <footer class="fs-footer">
             <span>FraudShield AI © 2026</span>
             <span>Intelligent Financial Fraud Detection</span>
         </footer>
 
     </main>
+
 </div>
 
-<!-- EXISTING BACKEND CHART DATA -->
+
+<!-- BACKEND CHART DATA -->
 <div
     id="chart-data"
     data-labels='{{ chart_labels | tojson }}'
@@ -272,10 +398,13 @@
     data-total-legitimate="{{ legitimate }}">
 </div>
 
+
+<!-- CHART.JS -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+
     const chartElement = document.getElementById("chart-data");
 
     if (!chartElement || typeof Chart === "undefined") {
@@ -288,40 +417,59 @@ document.addEventListener("DOMContentLoaded", function () {
     let legitimateData = [];
 
     try {
+
         chartLabels = JSON.parse(chartElement.dataset.labels || "[]");
         fraudData = JSON.parse(chartElement.dataset.fraud || "[]");
         legitimateData = JSON.parse(chartElement.dataset.legitimate || "[]");
+
     } catch (error) {
+
         console.error("Unable to read chart data:", error);
         return;
+
     }
 
     const totalFraud = Number(chartElement.dataset.totalFraud || 0);
     const totalLegitimate = Number(chartElement.dataset.totalLegitimate || 0);
 
     const commonOptions = {
+
         responsive: true,
         maintainAspectRatio: false,
+
         plugins: {
+
             legend: {
+
                 labels: {
                     color: "#aab8cc",
                     usePointStyle: true,
                     pointStyle: "circle",
                     padding: 18
                 }
+
             }
+
         }
+
     };
 
+
+    // TRANSACTION ACTIVITY CHART
     const transactionCanvas = document.getElementById("transactionChart");
 
     if (transactionCanvas) {
+
         new Chart(transactionCanvas, {
+
             type: "line",
+
             data: {
+
                 labels: chartLabels,
+
                 datasets: [
+
                     {
                         label: "Fraud",
                         data: fraudData,
@@ -332,6 +480,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         borderWidth: 2,
                         pointRadius: 3
                     },
+
                     {
                         label: "Legitimate",
                         data: legitimateData,
@@ -342,49 +491,85 @@ document.addEventListener("DOMContentLoaded", function () {
                         borderWidth: 2,
                         pointRadius: 3
                     }
+
                 ]
+
             },
+
             options: {
+
                 ...commonOptions,
+
                 scales: {
+
                     x: {
                         ticks: { color: "#8292a9" },
                         grid: { color: "rgba(255,255,255,0.045)" }
                     },
+
                     y: {
+
                         beginAtZero: true,
+
                         ticks: {
                             precision: 0,
                             color: "#8292a9"
                         },
-                        grid: { color: "rgba(255,255,255,0.045)" }
+
+                        grid: {
+                            color: "rgba(255,255,255,0.045)"
+                        }
+
                     }
+
                 }
+
             }
+
         });
+
     }
 
+
+    // TRANSACTION DISTRIBUTION CHART
     const distributionCanvas = document.getElementById("distributionChart");
 
     if (distributionCanvas) {
+
         new Chart(distributionCanvas, {
+
             type: "doughnut",
+
             data: {
+
                 labels: ["Fraud", "Legitimate"],
+
                 datasets: [{
+
                     data: [totalFraud, totalLegitimate],
-                    backgroundColor: ["#fb7185", "#38bdf8"],
+
+                    backgroundColor: [
+                        "#fb7185",
+                        "#38bdf8"
+                    ],
+
                     borderColor: "#111e32",
                     borderWidth: 4,
                     hoverOffset: 8
+
                 }]
+
             },
+
             options: {
                 ...commonOptions,
                 cutout: "72%"
             }
+
         });
+
     }
+
 });
 </script>
 

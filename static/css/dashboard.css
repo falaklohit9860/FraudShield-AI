@@ -1,7 +1,6 @@
 
 /* =========================================
    FRAUDSHIELD AI - PREMIUM DASHBOARD
-   Dashboard-only styles
 ========================================= */
 
 :root {
@@ -13,14 +12,13 @@
     --fs-text: #f1f5f9;
     --fs-muted: #91a1b8;
     --fs-cyan: #38bdf8;
-    --fs-cyan-dark: #0284c7;
     --fs-green: #34d399;
     --fs-red: #fb7185;
     --fs-purple: #a78bfa;
 }
 
-/* Page wrapper adjustment */
 body:has(.fs-dashboard) {
+    margin: 0;
     background: var(--fs-bg);
 }
 
@@ -39,11 +37,11 @@ body:has(.fs-dashboard) {
 
 .fs-dashboard {
     display: flex;
-    min-height: 100vh;
     width: 100%;
+    min-height: 100vh;
     color: var(--fs-text);
     background:
-        radial-gradient(ellipse at 75% 0%, rgba(14, 116, 144, 0.09), transparent 35%),
+        radial-gradient(ellipse at 75% 0%, rgba(14,116,144,.09), transparent 35%),
         var(--fs-bg);
     font-family: "Inter", sans-serif;
 }
@@ -53,50 +51,63 @@ body:has(.fs-dashboard) {
 ========================================= */
 
 .fs-sidebar {
+    position: sticky;
+    top: 0;
     width: 255px;
     min-width: 255px;
+    height: 100vh;
     min-height: 100vh;
-    padding: 27px 18px 20px;
+    padding: 25px 18px 20px;
     display: flex;
     flex-direction: column;
+    overflow-y: auto;
     background: var(--fs-sidebar);
     border-right: 1px solid var(--fs-border);
+    z-index: 10;
 }
+
+/* BRAND LOGO */
 
 .fs-brand {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 0 8px 35px;
+    padding: 0 7px 30px;
+    margin-bottom: 5px;
 }
 
-.fs-brand-icon {
-    width: 43px;
-    height: 43px;
-    border-radius: 13px;
-    display: grid;
-    place-items: center;
-    color: #06111f;
-    font-size: 23px;
-    font-weight: 900;
-    background: linear-gradient(135deg, #67e8f9, #0ea5e9);
-    box-shadow: 0 5px 22px rgba(14, 165, 233, 0.2);
+.fs-brand-image {
+    width: 47px;
+    height: 47px;
+    object-fit: contain;
+    display: block;
+    flex-shrink: 0;
+    border-radius: 11px;
+}
+
+.fs-brand-text {
+    min-width: 0;
 }
 
 .fs-brand h2 {
     margin: 0;
+    color: #f1f5f9;
     font-size: 19px;
     font-weight: 800;
-    letter-spacing: -0.5px;
+    letter-spacing: -.5px;
 }
 
-.fs-brand span {
+.fs-brand h2 span {
+    color: var(--fs-cyan);
+}
+
+.fs-brand-text small {
     display: block;
-    margin-top: 4px;
+    margin-top: 5px;
     color: var(--fs-muted);
     font-size: 9px;
     font-weight: 700;
-    letter-spacing: 1.5px;
+    letter-spacing: 1.3px;
 }
 
 .fs-nav-label {
@@ -126,18 +137,18 @@ body:has(.fs-dashboard) {
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
-    transition: 0.2s ease;
+    transition: .2s ease;
 }
 
 .fs-nav-link:hover {
     color: #eaf7ff;
-    background: rgba(56, 189, 248, 0.07);
+    background: rgba(56,189,248,.07);
 }
 
 .fs-nav-link.active {
     color: #67d8ff;
-    border-color: rgba(56, 189, 248, 0.17);
-    background: linear-gradient(90deg, rgba(14, 165, 233, 0.17), rgba(14, 165, 233, 0.04));
+    border-color: rgba(56,189,248,.17);
+    background: linear-gradient(90deg, rgba(14,165,233,.17), rgba(14,165,233,.04));
 }
 
 .fs-nav-icon {
@@ -166,10 +177,10 @@ body:has(.fs-dashboard) {
     flex-shrink: 0;
     display: grid;
     place-items: center;
-    border: 1px solid rgba(56, 189, 248, 0.3);
+    border: 1px solid rgba(56,189,248,.3);
     border-radius: 50%;
     color: #7dd3fc;
-    background: rgba(14, 165, 233, 0.13);
+    background: rgba(14,165,233,.13);
     font-size: 15px;
     font-weight: 800;
 }
@@ -209,12 +220,12 @@ body:has(.fs-dashboard) {
     font-size: 12px;
     font-weight: 600;
     text-decoration: none;
-    transition: 0.2s ease;
+    transition: .2s ease;
 }
 
 .fs-logout:hover {
     color: #fda4af;
-    background: rgba(251, 113, 133, 0.08);
+    background: rgba(251,113,133,.08);
 }
 
 /* =========================================
@@ -222,9 +233,10 @@ body:has(.fs-dashboard) {
 ========================================= */
 
 .fs-main {
+    flex: 1;
     width: calc(100% - 255px);
     min-width: 0;
-    padding: 32px 38px 20px;
+    padding: 30px 35px 20px;
 }
 
 .fs-header {
@@ -248,7 +260,7 @@ body:has(.fs-dashboard) {
     color: var(--fs-text);
     font-size: 28px;
     font-weight: 800;
-    letter-spacing: -0.8px;
+    letter-spacing: -.8px;
 }
 
 .fs-header p {
@@ -268,10 +280,10 @@ body:has(.fs-dashboard) {
     align-items: center;
     gap: 8px;
     padding: 9px 13px;
-    border: 1px solid rgba(52, 211, 153, 0.2);
+    border: 1px solid rgba(52,211,153,.2);
     border-radius: 30px;
     color: #7ee7bd;
-    background: rgba(52, 211, 153, 0.07);
+    background: rgba(52,211,153,.07);
     font-size: 11px;
     font-weight: 700;
     white-space: nowrap;
@@ -282,7 +294,7 @@ body:has(.fs-dashboard) {
     height: 7px;
     border-radius: 50%;
     background: var(--fs-green);
-    box-shadow: 0 0 10px rgba(52, 211, 153, 0.6);
+    box-shadow: 0 0 10px rgba(52,211,153,.6);
 }
 
 .fs-header-avatar {
@@ -302,10 +314,10 @@ body:has(.fs-dashboard) {
     justify-content: space-between;
     align-items: center;
     overflow: hidden;
-    border: 1px solid rgba(56, 189, 248, 0.22);
+    border: 1px solid rgba(56,189,248,.22);
     border-radius: 17px;
     background:
-        radial-gradient(circle at 85% 50%, rgba(14, 165, 233, 0.2), transparent 28%),
+        radial-gradient(circle at 85% 50%, rgba(14,165,233,.2), transparent 28%),
         linear-gradient(110deg, #10243b, #102039 60%, #102a43);
 }
 
@@ -316,10 +328,10 @@ body:has(.fs-dashboard) {
     height: 260px;
     top: -140px;
     right: 12%;
-    border: 1px solid rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56,189,248,.1);
     border-radius: 50%;
-    box-shadow: 0 0 0 28px rgba(56, 189, 248, 0.025),
-                0 0 0 58px rgba(56, 189, 248, 0.02);
+    box-shadow: 0 0 0 28px rgba(56,189,248,.025),
+                0 0 0 58px rgba(56,189,248,.02);
 }
 
 .fs-welcome-content {
@@ -340,7 +352,7 @@ body:has(.fs-dashboard) {
     color: #f4faff;
     font-size: 25px;
     font-weight: 800;
-    letter-spacing: -0.6px;
+    letter-spacing: -.6px;
 }
 
 .fs-welcome p {
@@ -364,13 +376,13 @@ body:has(.fs-dashboard) {
     font-size: 11px;
     font-weight: 800;
     text-decoration: none;
-    box-shadow: 0 6px 18px rgba(56, 189, 248, 0.16);
-    transition: 0.2s ease;
+    box-shadow: 0 6px 18px rgba(56,189,248,.16);
+    transition: .2s ease;
 }
 
 .fs-primary-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 9px 24px rgba(56, 189, 248, 0.25);
+    box-shadow: 0 9px 24px rgba(56,189,248,.25);
 }
 
 .fs-shield-art {
@@ -388,14 +400,14 @@ body:has(.fs-dashboard) {
     width: 120px;
     height: 120px;
     border-radius: 50%;
-    background: rgba(56, 189, 248, 0.13);
+    background: rgba(56,189,248,.13);
     filter: blur(20px);
 }
 
 .fs-shield-symbol {
     position: relative;
     font-size: 76px;
-    filter: drop-shadow(0 8px 20px rgba(56, 189, 248, 0.25));
+    filter: drop-shadow(0 8px 20px rgba(56,189,248,.25));
 }
 
 /* =========================================
@@ -432,7 +444,7 @@ body:has(.fs-dashboard) {
 
 .fs-stats-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0,1fr));
     gap: 15px;
 }
 
@@ -442,12 +454,12 @@ body:has(.fs-dashboard) {
     border: 1px solid var(--fs-border);
     border-radius: 13px;
     background: linear-gradient(145deg, #111f34, #0e192b);
-    transition: 0.2s ease;
+    transition: .2s ease;
 }
 
 .fs-stat-card:hover {
     transform: translateY(-3px);
-    border-color: rgba(56, 189, 248, 0.35);
+    border-color: rgba(56,189,248,.35);
     background: var(--fs-panel-hover);
 }
 
@@ -477,22 +489,22 @@ body:has(.fs-dashboard) {
 
 .fs-stat-icon.blue {
     color: #60c9f7;
-    background: rgba(56, 189, 248, 0.13);
+    background: rgba(56,189,248,.13);
 }
 
 .fs-stat-icon.red {
     color: #fb8295;
-    background: rgba(251, 113, 133, 0.13);
+    background: rgba(251,113,133,.13);
 }
 
 .fs-stat-icon.green {
     color: #5ee4ad;
-    background: rgba(52, 211, 153, 0.13);
+    background: rgba(52,211,153,.13);
 }
 
 .fs-stat-icon.purple {
     color: #c4a7ff;
-    background: rgba(167, 139, 250, 0.13);
+    background: rgba(167,139,250,.13);
 }
 
 .fs-stat-card h3 {
@@ -500,7 +512,7 @@ body:has(.fs-dashboard) {
     color: #f5f8fc;
     font-size: 27px;
     font-weight: 800;
-    letter-spacing: -0.7px;
+    letter-spacing: -.7px;
 }
 
 .fs-stat-card p {
@@ -515,7 +527,7 @@ body:has(.fs-dashboard) {
 
 .fs-charts-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr);
+    grid-template-columns: minmax(0,1.55fr) minmax(280px,1fr);
     gap: 16px;
 }
 
@@ -551,13 +563,13 @@ body:has(.fs-dashboard) {
 
 .fs-panel-tag {
     padding: 6px 9px;
-    border: 1px solid rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56,189,248,.16);
     border-radius: 6px;
     color: #6dcdf6;
-    background: rgba(56, 189, 248, 0.07);
+    background: rgba(56,189,248,.07);
     font-size: 8px;
     font-weight: 800;
-    letter-spacing: 0.8px;
+    letter-spacing: .8px;
 }
 
 .fs-chart-area {
@@ -594,18 +606,18 @@ body:has(.fs-dashboard) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid rgba(56, 189, 248, 0.28);
+    border: 1px solid rgba(56,189,248,.28);
     border-radius: 7px;
     color: #70d3fb;
     font-size: 10px;
     font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
-    transition: 0.2s ease;
+    transition: .2s ease;
 }
 
 .fs-outline-btn:hover {
-    background: rgba(56, 189, 248, 0.1);
+    background: rgba(56,189,248,.1);
 }
 
 .fs-table-wrap {
@@ -623,27 +635,27 @@ body:has(.fs-dashboard) {
 .fs-table th {
     padding: 14px 16px;
     color: #71839b;
-    background: rgba(7, 15, 28, 0.35);
+    background: rgba(7,15,28,.35);
     font-size: 9px;
     font-weight: 800;
-    letter-spacing: 0.7px;
+    letter-spacing: .7px;
     white-space: nowrap;
 }
 
 .fs-table td {
     padding: 15px 16px;
-    border-top: 1px solid rgba(36, 52, 75, 0.65);
+    border-top: 1px solid rgba(36,52,75,.65);
     color: #b7c4d5;
     font-size: 10px;
     white-space: nowrap;
 }
 
 .fs-table tbody tr {
-    transition: background 0.2s ease;
+    transition: background .2s ease;
 }
 
 .fs-table tbody tr:hover {
-    background: rgba(56, 189, 248, 0.035);
+    background: rgba(56,189,248,.035);
 }
 
 .fs-table .fs-id {
@@ -672,12 +684,12 @@ body:has(.fs-dashboard) {
 
 .fs-status.fraud {
     color: #ff9aaa;
-    background: rgba(251, 113, 133, 0.1);
+    background: rgba(251,113,133,.1);
 }
 
 .fs-status.safe {
     color: #70e7b9;
-    background: rgba(52, 211, 153, 0.1);
+    background: rgba(52,211,153,.1);
 }
 
 .fs-risk {
@@ -738,20 +750,23 @@ body:has(.fs-dashboard) {
 }
 
 /* =========================================
-   RESPONSIVE
+   RESPONSIVE - TABLET
 ========================================= */
 
 @media (max-width: 1150px) {
+
     .fs-main {
         padding: 28px 24px 20px;
     }
 
     .fs-stats-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(2,minmax(0,1fr));
     }
+
 }
 
 @media (max-width: 900px) {
+
     .fs-sidebar {
         width: 215px;
         min-width: 215px;
@@ -769,16 +784,25 @@ body:has(.fs-dashboard) {
     .fs-doughnut-area {
         max-width: 300px;
     }
+
 }
 
+/* =========================================
+   RESPONSIVE - MOBILE
+========================================= */
+
 @media (max-width: 650px) {
+
     .fs-dashboard {
         display: block;
     }
 
     .fs-sidebar {
+        position: relative;
+        top: auto;
         width: 100%;
         min-width: 0;
+        height: auto;
         min-height: auto;
         padding: 14px 15px;
         border-right: 0;
@@ -859,7 +883,7 @@ body:has(.fs-dashboard) {
     }
 
     .fs-stats-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(2,minmax(0,1fr));
         gap: 10px;
     }
 
@@ -895,9 +919,11 @@ body:has(.fs-dashboard) {
         flex-direction: column;
         gap: 7px;
     }
+
 }
 
 @media (max-width: 380px) {
+
     .fs-nav-link {
         padding: 0 8px;
         font-size: 9px;
@@ -910,4 +936,5 @@ body:has(.fs-dashboard) {
     .fs-stat-card h3 {
         font-size: 20px;
     }
+
 }
