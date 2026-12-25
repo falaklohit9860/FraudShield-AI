@@ -7,17 +7,62 @@
 
     <title>{% block title %}FraudShield AI{% endblock %}</title>
 
+    <!-- Favicon -->
+    <link rel="icon" type="image/png"
+          href="{{ url_for('static', filename='images/fraudshield-logo.png') }}">
+
+    <!-- Main CSS -->
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
           rel="stylesheet">
+
+    <style>
+        .fs-global-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 18px 20px;
+        }
+
+        .fs-global-brand img {
+            width: 55px;
+            height: 55px;
+            object-fit: contain;
+            border-radius: 12px;
+        }
+
+        .fs-global-brand span {
+            color: #ffffff;
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .fs-global-brand span strong {
+            color: #06d6f5;
+        }
+    </style>
 </head>
 
 <body>
 
     <main class="page-wrapper">
 
+        <!-- FraudShield AI Logo -->
+        <div class="fs-global-brand">
+            <img
+                src="{{ url_for('static', filename='images/fraudshield-logo.png') }}"
+                alt="FraudShield AI Logo">
+
+            <span>FraudShield <strong>AI</strong></span>
+        </div>
+
+        <!-- Flash Messages -->
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 <div class="flash-container">
@@ -30,10 +75,12 @@
             {% endif %}
         {% endwith %}
 
+        <!-- Page Content -->
         {% block content %}{% endblock %}
 
     </main>
 
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
 </body>
 </html>

@@ -5,379 +5,277 @@
 
 {% block content %}
 
-<div class="dashboard-layout">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+<div class="fs-dashboard">
 
     <!-- SIDEBAR -->
-    <aside class="sidebar">
-
-        <div class="brand">
-            <div class="brand-icon">F</div>
-
+    <aside class="fs-sidebar">
+        <div class="fs-brand">
+            <div class="fs-brand-icon">F</div>
             <div>
                 <h2>FraudShield</h2>
-                <small>AI SECURITY SYSTEM</small>
+                <span>AI SECURITY SYSTEM</span>
             </div>
         </div>
 
-        <nav class="sidebar-nav">
+        <div class="fs-nav-label">WORKSPACE</div>
 
-            <a href="{{ url_for('dashboard') }}" class="nav-link active">
-                <span>▦</span>
-                Dashboard
+        <nav class="fs-nav">
+            <a href="{{ url_for('dashboard') }}" class="fs-nav-link active">
+                <span class="fs-nav-icon">▦</span>
+                <span>Dashboard</span>
             </a>
-
-            <a href="{{ url_for('detect') }}" class="nav-link">
-                <span>⌕</span>
-                Detect Fraud
+            <a href="{{ url_for('detect') }}" class="fs-nav-link">
+                <span class="fs-nav-icon">⌕</span>
+                <span>Detect Fraud</span>
             </a>
-
-            <!-- UPDATED TRANSACTIONS LINK -->
-            <a href="{{ url_for('transactions') }}" class="nav-link">
-                <span>▤</span>
-                Transactions
+            <a href="{{ url_for('transactions') }}" class="fs-nav-link">
+                <span class="fs-nav-icon">▤</span>
+                <span>Transactions</span>
             </a>
-
-            <a href="{{ url_for('reports') }}" class="nav-link">
-                <span>◈</span>
-                Fraud Reports
+            <a href="{{ url_for('reports') }}" class="fs-nav-link">
+                <span class="fs-nav-icon">◈</span>
+                <span>Fraud Reports</span>
             </a>
-
         </nav>
 
-        <div class="sidebar-bottom">
-
-            <div class="sidebar-user">
-
-                <div class="user-avatar">
+        <div class="fs-sidebar-bottom">
+            <div class="fs-user">
+                <div class="fs-avatar">
                     {{ session.get('user_name', 'U')[0] | upper }}
                 </div>
-
-                <div>
-                    <strong>
-                        {{ session.get('user_name', 'User') }}
-                    </strong>
-
-                    <small>
-                        {{ session.get('user_role', 'User') }}
-                    </small>
+                <div class="fs-user-info">
+                    <strong>{{ session.get('user_name', 'User') }}</strong>
+                    <span>{{ session.get('user_role', 'User') }}</span>
                 </div>
-
             </div>
 
-            <a href="{{ url_for('logout') }}" class="logout-link">
-                ↪ Logout
+            <a href="{{ url_for('logout') }}" class="fs-logout">
+                <span>↪</span> Logout
             </a>
-
         </div>
-
     </aside>
 
+    <!-- MAIN CONTENT -->
+    <main class="fs-main">
 
-    <!-- MAIN DASHBOARD -->
-    <main class="dashboard-main">
-
-        <!-- HEADER -->
-        <header class="dashboard-header">
-
+        <header class="fs-header">
             <div>
-                <h1>Dashboard Overview</h1>
-
-                <p>
-                    Monitor and analyze financial transactions.
-                </p>
+                <div class="fs-eyebrow">OVERVIEW</div>
+                <h1>Dashboard</h1>
+                <p>Monitor your financial transactions and fraud activity.</p>
             </div>
 
-            <div class="system-status">
-                <span class="status-dot"></span>
-                System Online
+            <div class="fs-header-right">
+                <div class="fs-online">
+                    <span class="fs-online-dot"></span>
+                    System Online
+                </div>
+                <div class="fs-header-avatar">
+                    {{ session.get('user_name', 'U')[0] | upper }}
+                </div>
             </div>
-
         </header>
 
-
-        <!-- WELCOME BANNER -->
-        <section class="welcome-banner">
-
-            <div>
-                <h2>
-                    Welcome back,
-                    {{ session.get('user_name', 'User') }}!
-                </h2>
-
+        <!-- WELCOME -->
+        <section class="fs-welcome">
+            <div class="fs-welcome-content">
+                <span class="fs-welcome-tag">AI-POWERED SECURITY</span>
+                <h2>Welcome back, {{ session.get('user_name', 'User') }}!</h2>
                 <p>
-                    Your AI-powered financial fraud monitoring dashboard.
+                    Your financial activity is being monitored by FraudShield AI.
+                    Review your latest insights below.
                 </p>
+                <a href="{{ url_for('detect') }}" class="fs-primary-btn">
+                    + Analyze Transaction
+                </a>
             </div>
-
-            <div class="welcome-icon">🛡️</div>
-
+            <div class="fs-shield-art" aria-hidden="true">
+                <div class="fs-shield-glow"></div>
+                <div class="fs-shield-symbol">🛡</div>
+            </div>
         </section>
-
 
         <!-- STATISTICS -->
-        <section class="stats-grid">
-
-            <div class="stat-card">
-
-                <div class="stat-icon blue">▤</div>
-
-                <p>Total Transactions</p>
-
-                <h2>{{ total }}</h2>
-
-                <small>All recorded transactions</small>
-
+        <section class="fs-section">
+            <div class="fs-section-heading">
+                <div>
+                    <h2>Performance Overview</h2>
+                    <p>Your transaction statistics</p>
+                </div>
             </div>
 
+            <div class="fs-stats-grid">
 
-            <div class="stat-card">
+                <article class="fs-stat-card">
+                    <div class="fs-stat-top">
+                        <span>Total Transactions</span>
+                        <div class="fs-stat-icon blue">▤</div>
+                    </div>
+                    <h3>{{ total }}</h3>
+                    <p>All recorded transactions</p>
+                </article>
 
-                <div class="stat-icon red">⚠</div>
+                <article class="fs-stat-card">
+                    <div class="fs-stat-top">
+                        <span>Fraud Detected</span>
+                        <div class="fs-stat-icon red">!</div>
+                    </div>
+                    <h3>{{ fraud }}</h3>
+                    <p>Transactions classified as fraud</p>
+                </article>
 
-                <p>Fraud Detected</p>
+                <article class="fs-stat-card">
+                    <div class="fs-stat-top">
+                        <span>Legitimate</span>
+                        <div class="fs-stat-icon green">✓</div>
+                    </div>
+                    <h3>{{ legitimate }}</h3>
+                    <p>Transactions classified as safe</p>
+                </article>
 
-                <h2>{{ fraud }}</h2>
-
-                <small>Suspicious transactions</small>
+                <article class="fs-stat-card">
+                    <div class="fs-stat-top">
+                        <span>Fraud Rate</span>
+                        <div class="fs-stat-icon purple">%</div>
+                    </div>
+                    <h3>{{ fraud_rate }}%</h3>
+                    <p>Share of detected fraud</p>
+                </article>
 
             </div>
-
-
-            <div class="stat-card">
-
-                <div class="stat-icon green">✓</div>
-
-                <p>Legitimate Transactions</p>
-
-                <h2>{{ legitimate }}</h2>
-
-                <small>Safe transactions</small>
-
-            </div>
-
-
-            <div class="stat-card">
-
-                <div class="stat-icon purple">%</div>
-
-                <p>Fraud Rate</p>
-
-                <h2>{{ fraud_rate }}%</h2>
-
-                <small>Fraud percentage</small>
-
-            </div>
-
         </section>
-
 
         <!-- CHARTS -->
-        <section class="charts-grid">
-
-
-            <!-- LINE CHART -->
-            <div class="dashboard-card">
-
-                <div class="card-heading">
-
-                    <div>
-                        <h3>Transaction Analysis</h3>
-
-                        <p>
-                            Fraud vs legitimate transactions
-                        </p>
-                    </div>
-
-                    <span class="chart-label">
-                        Last 7 Days
-                    </span>
-
+        <section class="fs-section">
+            <div class="fs-section-heading">
+                <div>
+                    <h2>Transaction Analytics</h2>
+                    <p>Visual insights from your recorded transactions</p>
                 </div>
-
-                <div class="chart-container">
-
-                    <canvas id="transactionChart"></canvas>
-
-                </div>
-
             </div>
 
+            <div class="fs-charts-grid">
 
-            <!-- DOUGHNUT CHART -->
-            <div class="dashboard-card">
-
-                <div class="card-heading">
-
-                    <div>
-                        <h3>Transaction Distribution</h3>
-
-                        <p>
-                            Overall transaction breakdown
-                        </p>
+                <article class="fs-panel">
+                    <div class="fs-panel-heading">
+                        <div>
+                            <h3>Transaction Activity</h3>
+                            <p>Fraud vs legitimate transactions</p>
+                        </div>
+                        <span class="fs-panel-tag">ACTIVITY</span>
                     </div>
+                    <div class="fs-chart-area">
+                        <canvas id="transactionChart"></canvas>
+                    </div>
+                </article>
 
-                </div>
-
-                <div class="chart-container doughnut-container">
-
-                    <canvas id="distributionChart"></canvas>
-
-                </div>
+                <article class="fs-panel">
+                    <div class="fs-panel-heading">
+                        <div>
+                            <h3>Transaction Distribution</h3>
+                            <p>Overall transaction breakdown</p>
+                        </div>
+                        <span class="fs-panel-tag">SUMMARY</span>
+                    </div>
+                    <div class="fs-chart-area fs-doughnut-area">
+                        <canvas id="distributionChart"></canvas>
+                    </div>
+                </article>
 
             </div>
-
         </section>
-
 
         <!-- RECENT TRANSACTIONS -->
-        <section class="dashboard-card transactions-card">
+        <section class="fs-section">
+            <article class="fs-panel fs-transactions-panel">
 
-            <div class="card-heading">
-
-                <div>
-                    <h3>Recent Transactions</h3>
-
-                    <p>
-                        Your latest financial activity
-                    </p>
+                <div class="fs-panel-heading fs-transactions-heading">
+                    <div>
+                        <h2>Recent Transactions</h2>
+                        <p>Latest financial activity in your account</p>
+                    </div>
+                    <a href="{{ url_for('transactions') }}" class="fs-outline-btn">
+                        View Transactions →
+                    </a>
                 </div>
 
-                <a
-                    href="{{ url_for('detect') }}"
-                    class="chart-label"
-                >
-                    + New Analysis
-                </a>
+                <div class="fs-table-wrap">
+                    <table class="fs-table">
+                        <thead>
+                            <tr>
+                                <th>TRANSACTION ID</th>
+                                <th>AMOUNT</th>
+                                <th>TYPE</th>
+                                <th>LOCATION</th>
+                                <th>STATUS</th>
+                                <th>RISK SCORE</th>
+                                <th>DATE</th>
+                            </tr>
+                        </thead>
 
-            </div>
-
-
-            <div class="table-wrapper">
-
-                <table class="transaction-table">
-
-                    <thead>
-
-                        <tr>
-                            <th>ID</th>
-                            <th>Amount</th>
-                            <th>Type</th>
-                            <th>Location</th>
-                            <th>Prediction</th>
-                            <th>Risk Score</th>
-                            <th>Date</th>
-                        </tr>
-
-                    </thead>
-
-
-                    <tbody>
-
-                        {% for transaction in recent %}
-
-                        <tr>
-
-                            <td>
-                                #{{ transaction.id }}
-                            </td>
-
-                            <td>
-                                ₹{{ "%.2f"|format(transaction.amount|float) }}
-                            </td>
-
-                            <td>
-                                {{ transaction.transaction_type }}
-                            </td>
-
-                            <td>
-                                {{ transaction.location }}
-                            </td>
-
-                            <td>
-
-                                {% if transaction.prediction|lower == 'fraud' %}
-
-                                    <span class="status-badge fraud-badge">
-                                        Fraud
+                        <tbody>
+                            {% for transaction in recent %}
+                            <tr>
+                                <td class="fs-id">#{{ transaction.id }}</td>
+                                <td class="fs-amount">
+                                    ₹{{ "%.2f"|format(transaction.amount|float) }}
+                                </td>
+                                <td>{{ transaction.transaction_type }}</td>
+                                <td>{{ transaction.location }}</td>
+                                <td>
+                                    {% if transaction.prediction|lower == 'fraud' %}
+                                        <span class="fs-status fraud">● Fraud</span>
+                                    {% else %}
+                                        <span class="fs-status safe">● Legitimate</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="fs-risk">
+                                        {{ transaction.risk_score }}%
                                     </span>
-
-                                {% else %}
-
-                                    <span class="status-badge safe-badge">
-                                        Legitimate
-                                    </span>
-
-                                {% endif %}
-
-                            </td>
-
-                            <td>
-                                {{ transaction.risk_score }}%
-                            </td>
-
-                            <td>
-                                {{ transaction.created_at }}
-                            </td>
-
-                        </tr>
-
-                        {% else %}
-
-                        <tr>
-
-                            <td colspan="7" class="empty-state">
-
-                                No transactions found.
-
-                                Start by analyzing your first transaction.
-
-                            </td>
-
-                        </tr>
-
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
+                                </td>
+                                <td class="fs-date">{{ transaction.created_at }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="fs-empty">
+                                    <div class="fs-empty-icon">▤</div>
+                                    <strong>No transactions found</strong>
+                                    <span>Analyze your first transaction to see activity here.</span>
+                                    <a href="{{ url_for('detect') }}">Analyze Transaction →</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </article>
         </section>
 
-
-        <!-- FOOTER -->
-        <footer class="dashboard-footer">
-
-            FraudShield AI © 2026 |
-            Intelligent Financial Fraud Detection
-
+        <footer class="fs-footer">
+            <span>FraudShield AI © 2026</span>
+            <span>Intelligent Financial Fraud Detection</span>
         </footer>
 
     </main>
-
 </div>
 
-
-<!-- CHART DATA -->
+<!-- EXISTING BACKEND CHART DATA -->
 <div
     id="chart-data"
     data-labels='{{ chart_labels | tojson }}'
     data-fraud='{{ chart_fraud | tojson }}'
     data-legitimate='{{ chart_legitimate | tojson }}'
     data-total-fraud="{{ fraud }}"
-    data-total-legitimate="{{ legitimate }}"
-></div>
+    data-total-legitimate="{{ legitimate }}">
+</div>
 
-
-<!-- CHART.JS -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-
 <script>
-
 document.addEventListener("DOMContentLoaded", function () {
-
     const chartElement = document.getElementById("chart-data");
 
     if (!chartElement || typeof Chart === "undefined") {
@@ -385,220 +283,109 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
     }
 
-    // Read data from HTML attributes
-    const chartLabels = JSON.parse(
-        chartElement.dataset.labels
-    );
+    let chartLabels = [];
+    let fraudData = [];
+    let legitimateData = [];
 
-    const fraudData = JSON.parse(
-        chartElement.dataset.fraud
-    );
+    try {
+        chartLabels = JSON.parse(chartElement.dataset.labels || "[]");
+        fraudData = JSON.parse(chartElement.dataset.fraud || "[]");
+        legitimateData = JSON.parse(chartElement.dataset.legitimate || "[]");
+    } catch (error) {
+        console.error("Unable to read chart data:", error);
+        return;
+    }
 
-    const legitimateData = JSON.parse(
-        chartElement.dataset.legitimate
-    );
+    const totalFraud = Number(chartElement.dataset.totalFraud || 0);
+    const totalLegitimate = Number(chartElement.dataset.totalLegitimate || 0);
 
-    const totalFraud = Number(
-        chartElement.dataset.totalFraud
-    );
+    const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                labels: {
+                    color: "#aab8cc",
+                    usePointStyle: true,
+                    pointStyle: "circle",
+                    padding: 18
+                }
+            }
+        }
+    };
 
-    const totalLegitimate = Number(
-        chartElement.dataset.totalLegitimate
-    );
-
-
-    // ==================================
-    // TRANSACTION LINE CHART
-    // ==================================
-
-    const transactionCanvas = document.getElementById(
-        "transactionChart"
-    );
+    const transactionCanvas = document.getElementById("transactionChart");
 
     if (transactionCanvas) {
-
         new Chart(transactionCanvas, {
-
             type: "line",
-
             data: {
-
                 labels: chartLabels,
-
                 datasets: [
-
                     {
                         label: "Fraud",
-
                         data: fraudData,
-
                         borderColor: "#fb7185",
-
-                        backgroundColor: "rgba(251, 113, 133, 0.12)",
-
+                        backgroundColor: "rgba(251, 113, 133, 0.10)",
                         fill: true,
-
                         tension: 0.4,
-
-                        borderWidth: 2
+                        borderWidth: 2,
+                        pointRadius: 3
                     },
-
                     {
                         label: "Legitimate",
-
                         data: legitimateData,
-
-                        borderColor: "#34d399",
-
-                        backgroundColor: "rgba(52, 211, 153, 0.10)",
-
+                        borderColor: "#38bdf8",
+                        backgroundColor: "rgba(56, 189, 248, 0.08)",
                         fill: true,
-
                         tension: 0.4,
-
-                        borderWidth: 2
+                        borderWidth: 2,
+                        pointRadius: 3
                     }
-
                 ]
-
             },
-
             options: {
-
-                responsive: true,
-
-                maintainAspectRatio: false,
-
-                plugins: {
-
-                    legend: {
-
-                        labels: {
-
-                            color: "#b8c5d8"
-
-                        }
-
-                    }
-
-                },
-
+                ...commonOptions,
                 scales: {
-
                     x: {
-
-                        ticks: {
-                            color: "#8c9bb1"
-                        },
-
-                        grid: {
-                            color: "rgba(255,255,255,0.05)"
-                        }
-
+                        ticks: { color: "#8292a9" },
+                        grid: { color: "rgba(255,255,255,0.045)" }
                     },
-
                     y: {
-
                         beginAtZero: true,
-
                         ticks: {
-
                             precision: 0,
-
-                            color: "#8c9bb1"
-
+                            color: "#8292a9"
                         },
-
-                        grid: {
-                            color: "rgba(255,255,255,0.05)"
-                        }
-
+                        grid: { color: "rgba(255,255,255,0.045)" }
                     }
-
                 }
-
             }
-
         });
-
     }
 
-
-    // ==================================
-    // DOUGHNUT CHART
-    // ==================================
-
-    const distributionCanvas = document.getElementById(
-        "distributionChart"
-    );
+    const distributionCanvas = document.getElementById("distributionChart");
 
     if (distributionCanvas) {
-
         new Chart(distributionCanvas, {
-
             type: "doughnut",
-
             data: {
-
-                labels: [
-                    "Fraud",
-                    "Legitimate"
-                ],
-
+                labels: ["Fraud", "Legitimate"],
                 datasets: [{
-
-                    data: [
-                        totalFraud,
-                        totalLegitimate
-                    ],
-
-                    backgroundColor: [
-                        "#fb7185",
-                        "#34d399"
-                    ],
-
-                    borderWidth: 0,
-
+                    data: [totalFraud, totalLegitimate],
+                    backgroundColor: ["#fb7185", "#38bdf8"],
+                    borderColor: "#111e32",
+                    borderWidth: 4,
                     hoverOffset: 8
-
                 }]
-
             },
-
             options: {
-
-                responsive: true,
-
-                maintainAspectRatio: false,
-
-                cutout: "72%",
-
-                plugins: {
-
-                    legend: {
-
-                        position: "bottom",
-
-                        labels: {
-
-                            color: "#b8c5d8",
-
-                            padding: 20
-
-                        }
-
-                    }
-
-                }
-
+                ...commonOptions,
+                cutout: "72%"
             }
-
         });
-
     }
-
 });
-
 </script>
 
 {% endblock %}
